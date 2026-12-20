@@ -1,22 +1,30 @@
 import { motion, MotionConfig } from 'motion/react';
 import { type SyntheticEvent, useMemo, useState } from 'react';
-import { createPublicClient, createWalletClient, custom, formatUnits, isAddress, parseEther, toHex } from 'viem';
+import { createPublicClient, createWalletClient, custom, defineChain, formatUnits, isAddress, parseEther, toHex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
-import { bsc, bscTestnet, opBNBTestnet } from 'viem/chains';
 import { DEFAULT_NETWORK, type Network, NETWORKS } from '../../core/networks';
 import { createRpc } from '../../core/rpc';
 import { walletReads } from '../../core/wallet';
 import { logFlow, message, mixSend, openTunnel, useNet } from '../net';
 
-const CHAINS = { 'bsc-testnet': bscTestnet, bsc, 'opbnb-testnet': opBNBTestnet };
+/** Signing needs only the id and the gas currency; `viem/chains` would ship every chain. */
+const chainFor = (network: Network) =>
+  defineChain({ id: network.chainId, name: network.name, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: { default: { http: [network.rpcUrl] } } });
 const KEY = 'quietpipe.testnet-key';
 
+/** Falls back to a key for this page only when storage is blocked. */
+const isKey = (value: string | null): value is `0x${string}` => value !== null && /^0x[0-9a-fA-F]{64}$/.test(value);
+
 function loadKey(): `0x${string}` {
-  const saved = localStorage.getItem(KEY);
-  if (saved?.startsWith('0x')) return saved as `0x${string}`;
-  const key = generatePrivateKey();
-  localStorage.setItem(KEY, key);
-  return key;
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (isKey(saved)) return saved;
+    const key = generatePrivateKey();
+    localStorage.setItem(KEY, key);
+    return key;
+  } catch {
+    return generatePrivateKey();
+  }
 }
 
 async function sha256(path: string): Promise<`0x${string}`> {
@@ -69,7 +77,7 @@ export function Wallet() {
     setSent({ status: 'Signing here, broadcasting through the mixnet' });
     let hash: `0x${string}` | undefined;
     try {
-      const chain = CHAINS[network.id];
+      const chain = chainFor(network);
       const transport = custom({ request }, { retryCount: 0 });
       hash = await createWalletClient({ account, chain, transport }).sendTransaction({ to, value, data });
       setSent({ hash, status: 'Broadcast. Waiting for the receipt' });
@@ -96,6 +104,7 @@ export function Wallet() {
 
   return (
     <section id="wallet" aria-labelledby="wallet-title">
+      <div>
       <h2 id="wallet-title">A wallet that only speaks through the mixnet</h2>
       <p className="lede">A throwaway testnet key, made in this browser. Every read and broadcast goes through Nym, or it fails. There is no direct fallback.</p>
       <div className="bar">
@@ -128,6 +137,8 @@ export function Wallet() {
       <p className="address">
         <span>Address</span> <code>{account.address}</code>
       </p>
+      </div>
+      <div>
       <MotionConfig reducedMotion="user">
         <dl className="reads">
           {walletReads(network, account.address).map(({ label }) => (
@@ -146,6 +157,9 @@ export function Wallet() {
           ))}
         </dl>
       </MotionConfig>
+      {network.testnet && values['BNB balance'] === '0 BNB' && (
+        <p className="muted">This address holds no test BNB, so a send will be refused by the chain. Reading and the proof below work without funds.</p>
+      )}
       {network.testnet ? (
         <form onSubmit={submit}>
           <label>
@@ -179,6 +193,7 @@ export function Wallet() {
           )}
         </p>
       )}
+      </div>
     </section>
   );
 }

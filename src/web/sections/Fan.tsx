@@ -31,7 +31,7 @@ export function Fan({ hosts }: { hosts: HostReport[] }) {
         </li>
       ))}
     </ul>
-    <svg ref={svg} className="fan" viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-label={`${hosts.length} servers on other domains; ${hosts.filter((h) => h.gotAddress).length} also received the wallet address`}>
+    <svg ref={svg} className="fan" viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-label={`${hosts.length} other hosts; ${hosts.filter((h) => h.gotAddress).length} also received the wallet address`}>
       <text x="0" y={middle + 4}>
         you
       </text>

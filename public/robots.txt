@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://quietpipe-lovat.vercel.app/sitemap.xml
