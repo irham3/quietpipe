@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react';
 
+export type Loaded<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error' };
+
 /** Loads a JSON file shipped with the site. */
-export function useJson<T>(load: () => Promise<T>): T | undefined {
-  const [data, setData] = useState<T>();
+export function useJson<T>(load: () => Promise<T>): Loaded<T> {
+  const [state, setState] = useState<Loaded<T>>({ status: 'loading' });
   useEffect(() => {
     let live = true;
     load().then(
-      (value) => {
-        if (live) setData(value);
+      (data) => {
+        if (live) setState({ status: 'ready', data });
       },
-      () => undefined,
+      () => {
+        if (live) setState({ status: 'error' });
+      },
     );
     return () => {
       live = false;
     };
   }, [load]);
-  return data;
+  return state;
 }
 
 export async function getJson<T>(path: string): Promise<T> {

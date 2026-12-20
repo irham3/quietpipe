@@ -7,6 +7,7 @@ import type { AuditFile } from '../audit/audit-file';
 import { Leaks } from './sections/Leaks';
 import { Proof } from './sections/Proof';
 import { Report } from './sections/Report';
+import { Route } from './sections/Route';
 import { Wallet } from './sections/Wallet';
 import { getJson, useJson } from './useJson';
 
@@ -36,29 +37,50 @@ function useSmoothScroll(): void {
   }, []);
 }
 
+/** The audits and report load after mount and move everything below them. */
+function useFreshTriggers(): void {
+  useEffect(() => {
+    const observer = new ResizeObserver(() => {
+      ScrollTrigger.refresh();
+    });
+    observer.observe(document.body);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+}
+
 export function App() {
   useSmoothScroll();
+  useFreshTriggers();
   const audits = useJson(loadAudits);
   return (
     <>
+      <a className="skip" href="#top">
+        Skip to content
+      </a>
       <header>
         <a className="mark" href="#top">
+          <img src="./favicon.svg" alt="" width="28" height="28" />
           Quietpipe
         </a>
         <nav aria-label="Sections">
+          <a href="#route">How</a>
           <a href="#wallet">Wallet</a>
           <a href="#proof">Proof</a>
           <a href="#report">Report</a>
+          <a href="https://github.com/irham3/quietpipe" rel="noreferrer">Code</a>
         </nav>
       </header>
       <main id="top">
         <Leaks audits={audits} />
+        <Route />
         <Wallet />
         <Proof />
         <Report />
       </main>
       <footer>
-        The mixnet hides your IP address from servers. It does not hide the address you ask about, or anything already onchain. MIT licensed.
+        The mixnet hides your IP address from servers. It does not hide the address you ask about, or anything already onchain.
       </footer>
     </>
   );

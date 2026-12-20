@@ -10,11 +10,16 @@ export function Report() {
   return (
     <section id="report" aria-labelledby="report-title">
       <h2 id="report-title">Routing report</h2>
-      {report && (
+      {report.status !== 'ready' && (
+        <p role="status" className="muted">
+          {report.status === 'loading' ? 'Loading the measurements' : 'The measurements did not load. ROUTING-REPORT.md in the repository has the same numbers.'}
+        </p>
+      )}
+      {report.status === 'ready' && (
         <>
           <p className="lede">
-            Measured {report.measuredAt.slice(0, 10)} from a script that uses the same transport as this wallet. Tunnel setup took {(report.setupMs / 1000).toFixed(1)} s.{' '}
-            {report.bypassHosts.length === 0 ? 'The socket monitor saw no connection around the tunnel.' : `The socket monitor saw direct connections to ${report.bypassHosts.join(', ')}.`}
+            Measured {report.data.measuredAt.slice(0, 10)} from a script that uses the same transport as this wallet. Tunnel setup took {(report.data.setupMs / 1000).toFixed(1)} s.{' '}
+            {report.data.bypassHosts.length === 0 ? 'The socket monitor saw no connection around the tunnel.' : `The socket monitor saw direct connections to ${report.data.bypassHosts.join(', ')}.`}
           </p>
           <table>
             <caption>Median latency, BSC testnet</caption>
@@ -26,7 +31,7 @@ export function Report() {
               </tr>
             </thead>
             <tbody>
-              {report.flows.map((flow) => (
+              {report.data.flows.map((flow) => (
                 <tr key={flow.label}>
                   <th scope="row">{flow.label}</th>
                   <td>{median(flow.mixnetMs)} ms</td>
@@ -37,7 +42,7 @@ export function Report() {
           </table>
         </>
       )}
-      <table>
+      <table className="exceptions">
         <caption>What stays on the clearnet, and why</caption>
         <thead>
           <tr>
