@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { AuditFile } from '../../audit/audit-file';
 import type { Loaded } from '../useJson';
 import { Fan } from './Fan';
+import { Field } from './Field';
 
 const name = (audit: AuditFile) => new URL(audit.url).host.replace(/^www\./, '');
 const others = (audit: AuditFile) => audit.hosts.filter((host) => !host.firstParty);
@@ -27,6 +28,7 @@ export function Leaks({ audits }: { audits: Loaded<AuditFile[]> }) {
           </a>
         </p>
       </div>
+      <Field />
       {audits.status !== 'ready' && (
         <figure className="pending">
           <p role="status">{audits.status === 'loading' ? 'Loading the captured audits' : 'The audit files did not load. Reload the page, or run pnpm leaks yourself.'}</p>

@@ -56,7 +56,7 @@ Measured routing and latency: [ROUTING-REPORT.md](ROUTING-REPORT.md).
 | Chain reads | Real: BSC testnet, BSC mainnet (read only), opBNB testnet |
 | Audit results | Real captures, dated in each file |
 | Sending a transaction | The code signs and broadcasts for real, but no transaction has been sent yet: the test wallet is unfunded |
-| Route diagram on the site | An illustration of Nym's route, not live packet data |
+| Traffic band and route diagram on the site | Illustrations of Nym's route, not live packet data |
 
 ## Run it
 
