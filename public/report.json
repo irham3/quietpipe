@@ -1,0 +1,120 @@
+{
+  "node": "26.13.1",
+  "measuredAt": "2026-12-20T01:38:27.617Z",
+  "setupMs": 8331,
+  "echo": {
+    "service": "https://api.ipify.org",
+    "mixnet": "77.90.35.20",
+    "differs": true
+  },
+  "sockets": [
+    {
+      "phase": "setup",
+      "host": "validator.nymtech.net",
+      "port": 443
+    },
+    {
+      "phase": "setup",
+      "host": "nym-brz.turquoiselab.io",
+      "port": 9001
+    },
+    {
+      "phase": "setup",
+      "host": "validator.nymtech.net",
+      "port": 443
+    },
+    {
+      "phase": "setup",
+      "host": "validator.nymtech.net",
+      "port": 443
+    },
+    {
+      "phase": "setup",
+      "host": "nym-brz.turquoiselab.io",
+      "port": 9001
+    },
+    {
+      "phase": "baseline",
+      "host": "api.ipify.org",
+      "port": 443
+    },
+    {
+      "phase": "baseline",
+      "host": "bsc-testnet-rpc.publicnode.com",
+      "port": 443
+    }
+  ],
+  "bypassHosts": [],
+  "flows": [
+    {
+      "label": "Latest block",
+      "host": "bsc-testnet-rpc.publicnode.com",
+      "mixnetMs": [
+        15159,
+        1026,
+        1026
+      ],
+      "directMs": [
+        314,
+        212,
+        197
+      ]
+    },
+    {
+      "label": "BNB balance",
+      "host": "bsc-testnet-rpc.publicnode.com",
+      "mixnetMs": [
+        1198,
+        919,
+        909
+      ],
+      "directMs": [
+        268,
+        260,
+        204
+      ]
+    },
+    {
+      "label": "Nonce",
+      "host": "bsc-testnet-rpc.publicnode.com",
+      "mixnetMs": [
+        1569,
+        2163,
+        1585
+      ],
+      "directMs": [
+        225,
+        302,
+        212
+      ]
+    },
+    {
+      "label": "Gas price",
+      "host": "bsc-testnet-rpc.publicnode.com",
+      "mixnetMs": [
+        975,
+        1391,
+        984
+      ],
+      "directMs": [
+        224,
+        216,
+        206
+      ]
+    },
+    {
+      "label": "WBNB balance (BEP-20)",
+      "host": "bsc-testnet-rpc.publicnode.com",
+      "mixnetMs": [
+        1534,
+        1392,
+        1540
+      ],
+      "directMs": [
+        270,
+        222,
+        221
+      ]
+    }
+  ]
+}

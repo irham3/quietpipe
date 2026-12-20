@@ -1,0 +1,245 @@
+{
+  "url": "https://pancakeswap.finance",
+  "capturedAt": "2026-12-20T01:27:25.808Z",
+  "seconds": 25,
+  "walletConnected": true,
+  "canary": "0x2515EB542F236cC89b20e79678156F01648454dc",
+  "hosts": [
+    {
+      "host": "nodes.pancakeswap.info",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 21,
+      "gotAddress": true,
+      "rpcMethods": [
+        "eth_getBlockByNumber",
+        "eth_call",
+        "eth_blockNumber"
+      ]
+    },
+    {
+      "host": "o1092725.ingest.sentry.io",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 6,
+      "gotAddress": true,
+      "rpcMethods": []
+    },
+    {
+      "host": "proofs.pancakeswap.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 4,
+      "gotAddress": true,
+      "rpcMethods": []
+    },
+    {
+      "host": "wallet-api.pancakeswap.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 3,
+      "gotAddress": true,
+      "rpcMethods": []
+    },
+    {
+      "host": "rpc.ankr.com",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "binance.nodereal.io",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "bscrpc.com",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "bsc-dataseed2.ninicoin.io",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "www.google-analytics.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 4,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "www.googletagmanager.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "csp-report.browser-intake-datadoghq.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "us-assets.i.posthog.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "us.i.posthog.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "browser-intake-us3-datadoghq.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "auth.privy.io",
+      "firstParty": false,
+      "category": "wallet-service",
+      "requests": 41,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "explorer-api.walletconnect.com",
+      "firstParty": false,
+      "category": "wallet-service",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "pancake.xyz",
+      "firstParty": false,
+      "category": "api",
+      "requests": 63,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "challenges.cloudflare.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 29,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "tokens.pancakeswap.finance",
+      "firstParty": true,
+      "category": "api",
+      "requests": 21,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "explorer.pancakeswap.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 3,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "hagen.challenges.cloudflare.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 3,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "nbstream.binance.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "rwa-worker.pancake-swap.workers.dev",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "tokens.coingecko.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "stock-terminal-ws.pancakeswap.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "assets.pancakeswap.finance",
+      "firstParty": true,
+      "category": "asset",
+      "requests": 66,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "fonts.gstatic.com",
+      "firstParty": false,
+      "category": "asset",
+      "requests": 6,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "pancakeswap.finance",
+      "firstParty": true,
+      "category": "asset",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    }
+  ]
+}
