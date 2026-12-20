@@ -34,6 +34,12 @@ Audit any dApp:
 pnpm leaks https://pancakeswap.finance
 ```
 
+Send a real testnet transfer and anchor the report hash over the mixnet (put a testnet-only `TESTNET_PRIVATE_KEY` in `.env` and fund its address first):
+
+```bash
+pnpm send
+```
+
 Regenerate the routing report from a live run (about two minutes):
 
 ```bash

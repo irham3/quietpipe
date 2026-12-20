@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "leaks": "tsx src/audit/cli.ts",
-    "report": "tsx src/audit/report.ts"
+    "report": "tsx src/audit/report.ts",
+    "send": "tsx --env-file=.env src/audit/send.ts"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.1",
