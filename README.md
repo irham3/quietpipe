@@ -1,8 +1,12 @@
-<img src="public/favicon.svg" alt="" width="64" height="64">
+![Quietpipe: the hosts that see your IP, and a wallet that reaches BNB Chain through the Nym mixnet](public/og.png)
 
-# Quietpipe
+# <img src="public/favicon.svg" alt="" width="32" height="32"> Quietpipe
 
-Quietpipe shows which servers learn your IP and wallet address when you use a BNB Chain app, and routes that traffic through the Nym mixnet so they can't.
+Quietpipe shows which servers learn your IP and wallet address when you use a BNB Chain app, and routes a wallet's RPC traffic through the Nym mixnet so the RPC server cannot see your IP.
+
+[![MIT license](https://img.shields.io/badge/license-MIT-0a6656)](LICENSE)
+
+**[Open the app](https://quietpipe-lovat.vercel.app)** · [Routing report](ROUTING-REPORT.md) · [Requirements](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: not recorded yet
 
 Built for the Nym track of the BNB Chain Privacy Hackathon.
 
@@ -20,13 +24,38 @@ Open https://quietpipe-lovat.vercel.app. No extension or funds needed.
 2. Press "Compare both paths" to see the two IP addresses a server would get.
 3. Press "Try to bypass" to watch a direct request get refused.
 
+## What an observer sees
+
+One balance check, before and after.
+
+| Who is watching | Direct | Through Nym |
+|---|---|---|
+| Your network provider | Your IP talks to the RPC host | Your IP talks to a Nym gateway |
+| RPC server | Your IP asks about your address | A Nym exit's IP asks about your address |
+| Anyone reading the chain | Your transactions | Your transactions, unchanged |
+
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
   A[Wallet in the page] -->|createRpc| B[mixFetch]
   B --> C[Entry gateway] --> D[3 mix nodes] --> E[Exit] --> F[BNB Chain RPC]
   A -. direct request .-x G[Guard and CSP block it]
+```
+
+One read, in order:
+
+```mermaid
+sequenceDiagram
+  participant W as Wallet in the page
+  participant N as Nym: gateway, 3 mix nodes, exit
+  participant R as BSC testnet RPC
+  W->>N: set up the tunnel (your IP is visible to the gateway)
+  W->>N: eth_getBalance, cut into packets
+  N->>R: the request, from the exit's IP
+  R-->>N: balance
+  N-->>W: balance
+  Note over W,R: If the tunnel fails, the request fails. There is no direct fallback.
 ```
 
 | Layer | What it does |
@@ -36,7 +65,28 @@ flowchart LR
 | Content Security Policy | `connect-src` lists no RPC host, so the browser blocks a direct call. |
 | Node monitor | The report script watches `net.client.socket` and fails on a connection around the tunnel. |
 
-Measured routing and latency: [ROUTING-REPORT.md](ROUTING-REPORT.md).
+## What it costs in time
+
+Median of three calls per path, BSC testnet, one run of `pnpm report` on 2026-12-20. Source: [public/report.json](public/report.json).
+
+```mermaid
+xychart-beta
+  title "Milliseconds per call: mixnet (tall bar) and direct (short bar)"
+  x-axis ["Block", "Balance", "Nonce", "Gas price", "BEP-20"]
+  y-axis "ms" 0 --> 1700
+  bar [1026, 919, 1585, 984, 1534]
+  bar [212, 260, 225, 216, 222]
+```
+
+| Call | Mixnet ms | Direct ms |
+|---|---|---|
+| Latest block | 1026 | 212 |
+| BNB balance | 919 | 260 |
+| Nonce | 1585 | 225 |
+| Gas price | 984 | 216 |
+| BEP-20 balance | 1534 | 222 |
+
+Tunnel setup took 8.3 s in that run. A later run in a browser took 51.5 s from pressing the button to the first block number.
 
 ## Privacy limits
 
@@ -67,11 +117,15 @@ Needs Node 22.17 or later, pnpm, and Google Chrome for the audit.
 pnpm install
 ```
 
-The Content Security Policy is added in the production build, so test the bypass guard there:
+```bash
+pnpm build
+```
 
 ```bash
-pnpm build && pnpm preview
+pnpm preview
 ```
+
+The Content Security Policy is added in the production build, so test the bypass guard there.
 
 Audit any dApp:
 
@@ -79,7 +133,7 @@ Audit any dApp:
 pnpm leaks https://pancakeswap.finance
 ```
 
-Send a testnet transfer and anchor the report hash over the mixnet (put a testnet-only `TESTNET_PRIVATE_KEY` in `.env` and fund its address first):
+Send a testnet transfer and anchor the report hash over the mixnet (copy `.env.example` to `.env`, set a testnet-only key and fund its address first):
 
 ```bash
 pnpm send
@@ -112,8 +166,18 @@ src/web     wallet and proof UI
 brand       logo mark, colour and one-colour
 ```
 
-## Transactions
+## Addresses and transactions
 
-None yet. BscScan links go here once the test wallet is funded.
+| | |
+|---|---|
+| Test wallet used by `pnpm send` | `0x9bAdC8FC08cb7108E66Eb5758d09f207915eC0b0` (BSC testnet, unfunded) |
+| Contracts deployed | None |
+| Transactions | None yet. BscScan links go here once the wallet is funded |
 
-MIT licensed.
+## More
+
+[Security](SECURITY.md) · [Threat model](THREAT-MODEL.md) · [Design references](docs/design-references.md)
+
+## License
+
+[MIT](LICENSE)
