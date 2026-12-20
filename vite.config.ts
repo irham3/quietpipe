@@ -26,6 +26,10 @@ function contentSecurityPolicy(): Plugin {
     transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
     generateBundle() {
       // frame-ancestors only works as a response header.
+      const headers = { 'Content-Security-Policy': `${CSP}; frame-ancestors 'none'`, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
+      // The same headers for Vercel, which ignores `_headers`.
+      const vercel = { headers: [{ source: '/(.*)', headers: Object.entries(headers).map(([key, value]) => ({ key, value })) }] };
+      this.emitFile({ type: 'asset', fileName: 'vercel.json', source: JSON.stringify(vercel) });
       this.emitFile({ type: 'asset', fileName: '_headers', source: `/*\n  Content-Security-Policy: ${CSP}; frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n` });
     },
   };
