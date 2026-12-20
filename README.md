@@ -57,6 +57,7 @@ Measured routing and latency: [ROUTING-REPORT.md](ROUTING-REPORT.md).
 | Audit results | Real captures, dated in each file |
 | Sending a transaction | The code signs and broadcasts for real, but no transaction has been sent yet: the test wallet is unfunded |
 | Traffic band and route diagram on the site | Illustrations of Nym's route, not live packet data |
+| "Who learns what" switch on the site | An explanation with example IP addresses; it sends nothing |
 
 ## Run it
 

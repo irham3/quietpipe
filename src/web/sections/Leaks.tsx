@@ -3,7 +3,6 @@ import { useState } from 'react';
 import type { AuditFile } from '../../audit/audit-file';
 import type { Loaded } from '../useJson';
 import { Fan } from './Fan';
-import { Field } from './Field';
 
 const name = (audit: AuditFile) => new URL(audit.url).host.replace(/^www\./, '');
 const others = (audit: AuditFile) => audit.hosts.filter((host) => !host.firstParty);
@@ -15,20 +14,9 @@ export function Leaks({ audits }: { audits: Loaded<AuditFile[]> }) {
   const audit = sorted.find((a) => a.url === picked) ?? sorted[0];
 
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="hero-text">
-        <h1 id="hero-title">See which servers get your IP and wallet address</h1>
-        <p>One visit to a BNB Chain app reaches many servers. Quietpipe lists them, then gives you a testnet wallet that reaches the chain only through the Nym mixnet.</p>
-        <p className="actions">
-          <a className="button primary" href="#wallet">
-            Try it, no extension needed
-          </a>
-          <a className="button" href="#route">
-            See how it hides you
-          </a>
-        </p>
-      </div>
-      <Field />
+    <section id="audits" aria-labelledby="audits-title">
+      <h2 id="audits-title">What one visit to a BNB app gives away</h2>
+      <p className="lede">Real captures with an empty test wallet. Pick an app; hosts in vermilion received the wallet address.</p>
       {audits.status !== 'ready' && (
         <figure className="pending">
           <p role="status">{audits.status === 'loading' ? 'Loading the captured audits' : 'The audit files did not load. Reload the page, or run pnpm leaks yourself.'}</p>

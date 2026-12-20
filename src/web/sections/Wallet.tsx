@@ -104,6 +104,7 @@ export function Wallet() {
 
   return (
     <section id="wallet" aria-labelledby="wallet-title">
+      <div>
       <h2 id="wallet-title">A wallet that only speaks through the mixnet</h2>
       <p className="lede">A throwaway testnet key, made in this browser. Every read and broadcast goes through Nym, or it fails. There is no direct fallback.</p>
       <div className="bar">
@@ -136,6 +137,8 @@ export function Wallet() {
       <p className="address">
         <span>Address</span> <code>{account.address}</code>
       </p>
+      </div>
+      <div>
       <MotionConfig reducedMotion="user">
         <dl className="reads">
           {walletReads(network, account.address).map(({ label }) => (
@@ -190,6 +193,7 @@ export function Wallet() {
           )}
         </p>
       )}
+      </div>
     </section>
   );
 }

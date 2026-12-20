@@ -1,6 +1,6 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 const ROWS = [30, 120, 210, 300, 390, 480, 565];
 const LANES = [36, 90, 144, 198];
@@ -43,11 +43,21 @@ const START = [2, 3, 2, 1];
 /** Scroll drives the packets through Nym's route, so the reordering can be watched. */
 export function Route() {
   const root = useRef<HTMLElement>(null);
+  // Without motion no step is singled out: they all read at full strength.
+  const [step, setStep] = useState<number>();
 
   useGSAP(
     () => {
       gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        const timeline = gsap.timeline({ scrollTrigger: { trigger: 'svg', start: 'top 75%', end: 'bottom 55%', scrub: 0.6 } });
+        const timeline = gsap.timeline({
+          scrollTrigger: { trigger: 'svg', start: 'top 75%', end: 'bottom 55%', scrub: 0.6 },
+          // Follows the teal packet, which reaches one stage after another.
+          onUpdate: () => {
+            const reached = arrivals.filter((at) => timeline.time() >= at).length;
+            setStep(Math.min(reached, STAGES.length - 1));
+          },
+        });
+        const arrivals = (HOLD[0] ?? []).map((_, i, holds) => holds.slice(0, i + 1).reduce((sum, hold) => sum + hold, 0));
         PACKETS.forEach((_, i) => {
           const [first, ...rest] = path(i);
           timeline.fromTo(
@@ -68,6 +78,11 @@ export function Route() {
         <h2 id="route-title">Where your request goes</h2>
         <p className="lede">A direct call tells the RPC server who you are. Over Nym, the request is cut into packets of one size and passed through five nodes, and no single one of them knows both you and the server.</p>
         <p className="lede">Follow the teal path. That packet goes in first and does not come out first.</p>
+        {step !== undefined && (
+          <p className="step" aria-hidden="true">
+            <b>{STAGES[step]?.[0]}</b> {STAGES[step]?.[1]} {STAGES[step]?.[2]}
+          </p>
+        )}
         <p className="muted">The RPC still reads the request itself, including any address you ask about.</p>
       </div>
       <ol className="sr-only">
@@ -82,7 +97,7 @@ export function Route() {
           <polyline key={i} className={i === 0 ? 'trail mine' : 'trail'} points={path(i).map((p) => `${p.cx},${p.cy}`).join(' ')} />
         ))}
         {STAGES.map(([name, first, second], row) => (
-          <g key={name} transform={`translate(0 ${ROWS[row] ?? 0})`}>
+          <g key={name} className={step === row ? 'on' : undefined} transform={`translate(0 ${ROWS[row] ?? 0})`}>
             {row > 0 && row < 6 && <line className="stage" x1="16" x2="218" />}
             <text className="stage-name" x="236">
               {name}

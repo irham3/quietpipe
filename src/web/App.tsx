@@ -4,7 +4,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { useEffect } from 'react';
 import type { AuditFile } from '../audit/audit-file';
+import { Hero } from './sections/Hero';
 import { Leaks } from './sections/Leaks';
+import { Observer } from './sections/Observer';
 import { Proof } from './sections/Proof';
 import { Report } from './sections/Report';
 import { Route } from './sections/Route';
@@ -73,6 +75,8 @@ export function App() {
         </nav>
       </header>
       <main id="top">
+        <Hero />
+        <Observer />
         <Leaks audits={audits} />
         <Route />
         <Wallet />

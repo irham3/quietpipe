@@ -53,7 +53,8 @@ function drawRoutes(context: CanvasRenderingContext2D, width: number, height: nu
  * One frame. A packet is exposed (vermilion) until the entry gateway, waits a
  * different time at every node, and so leaves in another order than it arrived.
  */
-function drawPackets(context: CanvasRenderingContext2D, width: number, height: number, time: number) {
+function drawPackets(context: CanvasRenderingContext2D, width: number, height: number, time: number): number {
+  let mine = 0;
   for (let i = 0; i < PACKETS; i++) {
     const lanes = ROUTES[(i * 5) % LANES] ?? [];
     const stretches = STOPS.length - 1;
@@ -62,15 +63,17 @@ function drawPackets(context: CanvasRenderingContext2D, width: number, height: n
     let clock = (time * 0.42 + i * 1.37) % cycle;
     let stretch = 0;
     while (stretch < stretches - 1 && clock > 1 + (waits[stretch] ?? 0)) clock -= 1 + (waits[stretch++] ?? 0);
+    if (i === MINE) mine = stretch;
     const { x, y } = point(lanes, stretch, Math.min(clock, 1), width, height);
     context.fillStyle = i === MINE ? '#5fd6bd' : stretch === 0 ? '#ff7a52' : 'rgba(238, 241, 238, 0.7)';
     const [long, tall] = i === MINE ? [30, 12] : [18, 8];
     context.fillRect(x - long / 2, y - tall / 2, long, tall);
   }
+  return mine;
 }
 
 /** The hero centrepiece: traffic crossing the mixnet. */
-export function Field() {
+export function Field({ onStretch }: { onStretch: (stretch: number) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [paused, setPaused] = useState(still);
@@ -89,7 +92,8 @@ export function Field() {
     const draw = () => {
       context.clearRect(0, 0, width, height);
       context.drawImage(routes, 0, 0, width, height);
-      drawPackets(context, width, height, time);
+      // React skips the render when the value has not changed.
+      onStretch(drawPackets(context, width, height, time));
     };
     const resize = new ResizeObserver(() => {
       const ratio = Math.min(window.devicePixelRatio, 2);
@@ -119,7 +123,7 @@ export function Field() {
       resize.disconnect();
       seen.disconnect();
     };
-  }, [paused]);
+  }, [paused, onStretch]);
 
   return (
     <div className="stage-band">
