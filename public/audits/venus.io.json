@@ -1,0 +1,159 @@
+{
+  "url": "https://venus.io/",
+  "capturedAt": "2026-12-20T01:28:02.456Z",
+  "seconds": 25,
+  "walletConnected": true,
+  "canary": "0x0f3CA91F46e4d0563b43Caccc191D6906103C8d4",
+  "hosts": [
+    {
+      "host": "bsc-mainnet.nodereal.io",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 57,
+      "gotAddress": true,
+      "rpcMethods": [
+        "eth_blockNumber",
+        "eth_call",
+        "eth_getBalance"
+      ]
+    },
+    {
+      "host": "eth-mainnet.nodereal.io",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": true,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "o4506223468281856.ingest.us.sentry.io",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 2,
+      "gotAddress": true,
+      "rpcMethods": []
+    },
+    {
+      "host": "api.venus.io",
+      "firstParty": true,
+      "category": "api",
+      "requests": 17,
+      "gotAddress": true,
+      "rpcMethods": []
+    },
+    {
+      "host": "api.merkl.xyz",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": true,
+      "rpcMethods": []
+    },
+    {
+      "host": "us-assets.i.posthog.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "us.i.posthog.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "pulse.walletconnect.org",
+      "firstParty": false,
+      "category": "wallet-service",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "api.web3modal.org",
+      "firstParty": false,
+      "category": "wallet-service",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "venus.io",
+      "firstParty": true,
+      "category": "api",
+      "requests": 94,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "nbstream.yshyqxx.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 15,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "sgp.freeipapi.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "nbstream.binance.click",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "nbstream.binance.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "nbstream.binance.info",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "network.biconomy.io",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "firstParty": false,
+      "category": "asset",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "fonts.gstatic.com",
+      "firstParty": false,
+      "category": "asset",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    }
+  ]
+}

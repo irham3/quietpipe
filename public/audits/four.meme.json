@@ -1,0 +1,89 @@
+{
+  "url": "https://four.meme",
+  "capturedAt": "2026-12-20T01:29:26.115Z",
+  "seconds": 25,
+  "walletConnected": false,
+  "canary": "0xb5b002183B58B20B389f40A46D3374C886908395",
+  "hosts": [
+    {
+      "host": "www.google-analytics.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "static.cloudflareinsights.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "www.googletagmanager.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "four.meme",
+      "firstParty": true,
+      "category": "api",
+      "requests": 172,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "nbstream.binance.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 7,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "ws.four.meme",
+      "firstParty": true,
+      "category": "api",
+      "requests": 4,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "nbstream.binance.click",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "nbstream.yshyqxx.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "nbstream.binance.info",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "static.four.meme",
+      "firstParty": true,
+      "category": "asset",
+      "requests": 25,
+      "gotAddress": false,
+      "rpcMethods": []
+    }
+  ]
+}

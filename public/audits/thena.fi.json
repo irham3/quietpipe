@@ -1,0 +1,164 @@
+{
+  "url": "https://thena.fi",
+  "capturedAt": "2026-12-20T01:30:39.955Z",
+  "seconds": 25,
+  "walletConnected": true,
+  "canary": "0xA9eeB764280aE66617d93f84b7865087E3ECd5a1",
+  "hosts": [
+    {
+      "host": "bsc-dataseed2.ninicoin.io",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 224,
+      "gotAddress": true,
+      "rpcMethods": [
+        "eth_call",
+        "eth_getBalance"
+      ]
+    },
+    {
+      "host": "api-desk.metacrm.inc",
+      "firstParty": false,
+      "category": "api",
+      "requests": 14,
+      "gotAddress": true,
+      "rpcMethods": []
+    },
+    {
+      "host": "nameapi.space.id",
+      "firstParty": false,
+      "category": "api",
+      "requests": 2,
+      "gotAddress": true,
+      "rpcMethods": []
+    },
+    {
+      "host": "squid.subsquid.io",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": true,
+      "rpcMethods": []
+    },
+    {
+      "host": "www.googletagmanager.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "static.cloudflareinsights.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "www.google-analytics.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "pulse.walletconnect.org",
+      "firstParty": false,
+      "category": "wallet-service",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "api.web3modal.org",
+      "firstParty": false,
+      "category": "wallet-service",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "thena.fi",
+      "firstParty": true,
+      "category": "api",
+      "requests": 126,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "api.thena.fi",
+      "firstParty": true,
+      "category": "api",
+      "requests": 10,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "cca-lite.coinbase.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "lhthena.s3.us-east-2.amazonaws.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "api.ipify.org",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "cdn.thena.fi",
+      "firstParty": true,
+      "category": "asset",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "firstParty": false,
+      "category": "asset",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "attribution.metacrm.inc",
+      "firstParty": false,
+      "category": "asset",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "widget.metacrm.inc",
+      "firstParty": false,
+      "category": "asset",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "i.imgur.com",
+      "firstParty": false,
+      "category": "asset",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    }
+  ]
+}

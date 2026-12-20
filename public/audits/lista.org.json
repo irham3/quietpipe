@@ -1,0 +1,83 @@
+{
+  "url": "https://lista.org",
+  "capturedAt": "2026-12-20T01:34:50.690Z",
+  "seconds": 25,
+  "walletConnected": true,
+  "canary": "0xfde5b1f864A4d7DFd7237DCdbc67457267dB4B90",
+  "hosts": [
+    {
+      "host": "lb.drpc.live",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 3,
+      "gotAddress": true,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "www.google-analytics.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "o4507127802953728.ingest.us.sentry.io",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "www.googletagmanager.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "pulse.walletconnect.org",
+      "firstParty": false,
+      "category": "wallet-service",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "api.web3modal.org",
+      "firstParty": false,
+      "category": "wallet-service",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "static.lista.org",
+      "firstParty": true,
+      "category": "api",
+      "requests": 68,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "api.lista.org",
+      "firstParty": true,
+      "category": "api",
+      "requests": 8,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "lista.org",
+      "firstParty": true,
+      "category": "api",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    }
+  ]
+}
