@@ -17,7 +17,7 @@ const slot = new THREE.MeshStandardMaterial({ color: '#1b1920', roughness: 0.7 }
 const box = (w: number, h: number, d: number, r: number, material: THREE.Material) => mesh(new RoundedBoxGeometry(w, h, d, 4, r), material);
 
 /** A leather wallet with two cards showing and a snap strap. */
-function wallet(w: number): THREE.Group {
+export function wallet(w: number): THREE.Group {
   const h = (w * SIZE.wallet.h) / SIZE.wallet.w;
   const made = new THREE.Group();
   const add = (part: THREE.Mesh, x: number, y: number, z: number) => { part.position.set(x, y, z); made.add(part); };
@@ -47,7 +47,7 @@ function wallet(w: number): THREE.Group {
 interface Server { group: THREE.Group; lamp: THREE.MeshStandardMaterial }
 
 /** A rack server: four units with vents, drive bays and lamps. */
-function server(w: number): Server {
+export function server(w: number): Server {
   const h = (w * SIZE.server.h) / SIZE.server.w;
   const group = new THREE.Group();
   const lamp = new THREE.MeshStandardMaterial({ color: '#8a8580', emissive: '#000000', roughness: 0.3 });
