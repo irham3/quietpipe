@@ -1,0 +1,75 @@
+{
+  "url": "https://flap.sh/board",
+  "capturedAt": "2026-12-23T15:41:21.748Z",
+  "seconds": 25,
+  "walletConnected": true,
+  "canary": "0x801d7B1F050107B4B3E4Eb09362E3b5dc24872E8",
+  "hosts": [
+    {
+      "host": "bsc-dataseed.bnbchain.org",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": true,
+      "rpcMethods": [
+        "eth_getBalance"
+      ]
+    },
+    {
+      "host": "flap.sh",
+      "firstParty": true,
+      "category": "api",
+      "requests": 123,
+      "gotAddress": true,
+      "rpcMethods": []
+    },
+    {
+      "host": "explorer-api.walletconnect.com",
+      "firstParty": false,
+      "category": "wallet-service",
+      "requests": 10,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "bnb.taxed.fun",
+      "firstParty": false,
+      "category": "api",
+      "requests": 8,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "api.binance.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "quote-price.taxed.fun",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "hermes.pyth.network",
+      "firstParty": false,
+      "category": "api",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "z8lup2xfu8fmiagk.public.blob.vercel-storage.com",
+      "firstParty": false,
+      "category": "asset",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    }
+  ]
+}

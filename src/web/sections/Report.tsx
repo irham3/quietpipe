@@ -35,7 +35,7 @@ export function Report() {
           </p>
           <MotionConfig reducedMotion="user">
           <table className="latency">
-            <caption>Median latency, BSC testnet</caption>
+            <caption>Median latency, BSC testnet unless named</caption>
             <thead>
               <tr>
                 <th scope="col">Flow</th>

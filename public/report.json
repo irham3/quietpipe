@@ -1,10 +1,10 @@
 {
   "node": "26.13.1",
-  "measuredAt": "2026-12-20T01:38:27.617Z",
-  "setupMs": 8331,
+  "measuredAt": "2026-12-23T15:53:37.542Z",
+  "setupMs": 11978,
   "echo": {
     "service": "https://api.ipify.org",
-    "mixnet": "77.90.35.20",
+    "mixnet": "185.231.233.53",
     "differs": true
   },
   "sockets": [
@@ -15,7 +15,12 @@
     },
     {
       "phase": "setup",
-      "host": "nym-brz.turquoiselab.io",
+      "host": "gateway12.lunardao.net",
+      "port": 9001
+    },
+    {
+      "phase": "setup",
+      "host": "gateway12.lunardao.net",
       "port": 9001
     },
     {
@@ -30,7 +35,7 @@
     },
     {
       "phase": "setup",
-      "host": "nym-brz.turquoiselab.io",
+      "host": "gateway12.lunardao.net",
       "port": 9001
     },
     {
@@ -42,6 +47,16 @@
       "phase": "baseline",
       "host": "bsc-testnet-rpc.publicnode.com",
       "port": 443
+    },
+    {
+      "phase": "baseline",
+      "host": "bsc-rpc.publicnode.com",
+      "port": 443
+    },
+    {
+      "phase": "baseline",
+      "host": "opbnb-testnet-rpc.bnbchain.org",
+      "port": 443
     }
   ],
   "bypassHosts": [],
@@ -50,70 +65,126 @@
       "label": "Latest block",
       "host": "bsc-testnet-rpc.publicnode.com",
       "mixnetMs": [
-        15159,
-        1026,
-        1026
+        12091,
+        672,
+        817
       ],
       "directMs": [
-        314,
-        212,
-        197
+        595,
+        222,
+        191
       ]
     },
     {
       "label": "BNB balance",
       "host": "bsc-testnet-rpc.publicnode.com",
       "mixnetMs": [
-        1198,
-        919,
-        909
+        544,
+        742,
+        896
       ],
       "directMs": [
-        268,
-        260,
-        204
+        207,
+        192,
+        231
       ]
     },
     {
       "label": "Nonce",
       "host": "bsc-testnet-rpc.publicnode.com",
       "mixnetMs": [
-        1569,
-        2163,
-        1585
+        662,
+        593,
+        729
       ],
       "directMs": [
-        225,
-        302,
-        212
+        246,
+        199,
+        192
       ]
     },
     {
       "label": "Gas price",
       "host": "bsc-testnet-rpc.publicnode.com",
       "mixnetMs": [
-        975,
-        1391,
-        984
+        823,
+        760,
+        1138
       ],
       "directMs": [
-        224,
-        216,
-        206
+        210,
+        205,
+        195
       ]
     },
     {
       "label": "WBNB balance (BEP-20)",
       "host": "bsc-testnet-rpc.publicnode.com",
       "mixnetMs": [
-        1534,
-        1392,
-        1540
+        1229,
+        994,
+        1408
       ],
       "directMs": [
-        270,
-        222,
-        221
+        213,
+        205,
+        225
+      ]
+    },
+    {
+      "label": "Signed broadcast, refused for lack of funds",
+      "host": "bsc-testnet-rpc.publicnode.com",
+      "mixnetMs": [
+        2743,
+        2667,
+        1128
+      ],
+      "directMs": [
+        220,
+        196,
+        219
+      ]
+    },
+    {
+      "label": "Receipt poll, nothing mined",
+      "host": "bsc-testnet-rpc.publicnode.com",
+      "mixnetMs": [
+        888,
+        563,
+        2482
+      ],
+      "directMs": [
+        193,
+        209,
+        210
+      ]
+    },
+    {
+      "label": "Latest block, BNB Smart Chain",
+      "host": "bsc-rpc.publicnode.com",
+      "mixnetMs": [
+        6908,
+        487,
+        518
+      ],
+      "directMs": [
+        358,
+        205,
+        201
+      ]
+    },
+    {
+      "label": "Latest block, opBNB testnet",
+      "host": "opbnb-testnet-rpc.bnbchain.org",
+      "mixnetMs": [
+        8879,
+        660,
+        856
+      ],
+      "directMs": [
+        402,
+        101,
+        102
       ]
     }
   ]

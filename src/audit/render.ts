@@ -29,7 +29,7 @@ export function renderReport(run: Measurement, audits: readonly AuditFile[]): st
     new URL(audit.url).host,
     audit.hosts.length,
     audit.hosts.filter((h) => !h.firstParty).length,
-    audit.hosts.filter((h) => h.gotAddress && !h.firstParty).map((h) => h.host).join(', ') || 'none seen',
+    audit.hosts.filter((h) => h.gotAddress && !h.firstParty).map((h) => h.host).join(', ') || (audit.walletConnected ? 'none seen' : 'not tested, the app never read the wallet'),
     audit.capturedAt.slice(0, 10),
   ]);
 
@@ -81,6 +81,8 @@ Limits: it allows the tunnel hosts after setup, and does not see reused sockets,
 Tunnel setup, once per process or page load: ${run.setupMs} ms.
 
 ${table(['Flow', 'RPC host', 'Mixnet median ms', 'Direct median ms', 'Runs (mixnet/direct)'], flows)}
+
+The broadcast row is a really signed transaction from an account with no funds: the node received it and answered "insufficient funds". It measures the path, not a confirmed transaction.
 
 The first call to a host pays DNS, TCP and TLS through the mixnet, so it is several times slower than later ones.
 

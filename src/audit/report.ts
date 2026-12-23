@@ -1,19 +1,32 @@
 import { spawnSync } from 'node:child_process';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { privateKeyToAddress, generatePrivateKey } from 'viem/accounts';
-import { DEFAULT_NETWORK } from '../core/networks';
+import { keccak256, parseGwei } from 'viem';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { DEFAULT_NETWORK, NETWORKS } from '../core/networks';
 import { walletReads } from '../core/wallet';
 import type { AuditFile } from './audit-file';
-import { measure } from './measure';
+import { measure, type TimedFlow } from './measure';
 import { renderReport } from './render';
 
 const ROOT = new URL('../../', import.meta.url);
 const ATTEMPTS = 3;
 const RUNS = 3;
 
+/** Everything the wallet sends, from a throwaway account with no funds. */
+async function walletFlows(): Promise<TimedFlow[]> {
+  const url = DEFAULT_NETWORK.rpcUrl;
+  const account = privateKeyToAccount(generatePrivateKey());
+  const raw = await account.signTransaction({ chainId: DEFAULT_NETWORK.chainId, type: 'legacy', nonce: 0, gas: 21_000n, gasPrice: parseGwei('1'), to: account.address, value: 1n });
+  return [
+    ...walletReads(DEFAULT_NETWORK, account.address).map((read) => ({ ...read, url })),
+    { label: 'Signed broadcast, refused for lack of funds', method: 'eth_sendRawTransaction', params: [raw], url, refusal: /insufficient funds/i },
+    { label: 'Receipt poll, nothing mined', method: 'eth_getTransactionReceipt', params: [keccak256(raw)], url },
+    ...NETWORKS.filter((n) => n !== DEFAULT_NETWORK).map((n) => ({ label: `Latest block, ${n.name}`, method: 'eth_blockNumber', params: [], url: n.rpcUrl })),
+  ];
+}
+
 async function run(): Promise<void> {
-  const address = privateKeyToAddress(generatePrivateKey());
-  const flows = walletReads(DEFAULT_NETWORK, address).map((read) => ({ ...read, url: DEFAULT_NETWORK.rpcUrl }));
+  const flows = await walletFlows();
   const result = await measure(flows, RUNS);
   if (result.flows.some((flow) => flow.mixnetMs.length === 0)) throw new Error('a flow never completed over the mixnet');
 

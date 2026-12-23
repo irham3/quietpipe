@@ -2,11 +2,13 @@ import dc from 'node:diagnostics_channel';
 import type { Socket } from 'node:net';
 import { mixFetch, setupMixTunnel } from '@nymproject/mix-fetch';
 import { ECHO_URL } from '../core/networks';
-import { createRpc, type FetchLike, type RpcArgs } from '../core/rpc';
+import { createRpc, type FetchLike, type RpcArgs, RpcError } from '../core/rpc';
 
 export interface TimedFlow extends RpcArgs {
   label: string;
   url: string;
+  /** An RPC refusal that counts as the answer, such as a broadcast from an empty account. */
+  refusal?: RegExp;
 }
 
 export interface FlowResult {
@@ -61,7 +63,11 @@ async function sourceIp(send: FetchLike): Promise<string> {
 async function time(flow: TimedFlow, send: FetchLike): Promise<number> {
   const request = createRpc({ url: flow.url, send });
   const started = performance.now();
-  await request({ method: flow.method, params: flow.params });
+  try {
+    await request({ method: flow.method, params: flow.params });
+  } catch (error) {
+    if (!(error instanceof RpcError && flow.refusal?.test(error.message))) throw error;
+  }
   return Math.round(performance.now() - started);
 }
 

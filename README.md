@@ -12,7 +12,7 @@ Built for the Nym track of the BNB Chain Privacy Hackathon.
 
 ## The problem
 
-Opening a dApp sends requests to many servers, and each one sees your IP address. Some also receive your wallet address, which ties an onchain history to a network location. On 20 December 2026, one visit to PancakeSwap with an empty test wallet reached 25 other hosts, and 4 of them received the address: 3 run by PancakeSwap itself and 1 by Sentry, an error tracker. The captures are in [public/audits](public/audits).
+Opening a dApp sends requests to many servers, and each one sees your IP address. Some also receive your wallet address, which ties an onchain history to a network location. On 20 December 2026, one visit to PancakeSwap with an empty test wallet reached 25 other hosts, and 4 of them received the address: 3 run by PancakeSwap itself and 1 by Sentry, an error tracker. Nine BNB apps were audited on 20 and 23 December 2026. Seven of them read the test wallet, and in each of those seven visits at least one host on another domain received the address. The captures are in [public/audits](public/audits), and [ROUTING-REPORT.md §5](ROUTING-REPORT.md#5-what-bnb-dapps-send-today) lists the hosts.
 
 ![Quietpipe showing the servers reached by one visit to PancakeSwap](docs/desktop.png)
 
@@ -67,32 +67,37 @@ sequenceDiagram
 
 ## What it costs in time
 
-Median of three calls per path, BSC testnet, one run of `pnpm report` on 2026-12-20. Source: [public/report.json](public/report.json).
+Median of three calls per path, one run of `pnpm report` on 2026-12-23. Source: [public/report.json](public/report.json).
 
 ```mermaid
 xychart-beta
   title "Milliseconds per call: mixnet (tall bar) and direct (short bar)"
-  x-axis ["Block", "Balance", "Nonce", "Gas price", "BEP-20"]
-  y-axis "ms" 0 --> 1700
-  bar [1026, 919, 1585, 984, 1534]
-  bar [212, 260, 225, 216, 222]
+  x-axis ["Block", "Balance", "Nonce", "Gas price", "BEP-20", "Broadcast", "Receipt"]
+  y-axis "ms" 0 --> 2800
+  bar [817, 742, 662, 823, 1229, 2667, 888]
+  bar [222, 207, 199, 205, 213, 219, 209]
 ```
 
 | Call | Mixnet ms | Direct ms |
 |---|---|---|
-| Latest block | 1026 | 212 |
-| BNB balance | 919 | 260 |
-| Nonce | 1585 | 225 |
-| Gas price | 984 | 216 |
-| BEP-20 balance | 1534 | 222 |
+| Latest block | 817 | 222 |
+| BNB balance | 742 | 207 |
+| Nonce | 662 | 199 |
+| Gas price | 823 | 205 |
+| BEP-20 balance | 1229 | 213 |
+| Signed broadcast, refused for lack of funds | 2667 | 219 |
+| Receipt poll, nothing mined | 888 | 209 |
+| Latest block, BSC mainnet | 518 | 205 |
+| Latest block, opBNB testnet | 856 | 102 |
 
-Tunnel setup took 8.3 s in that run. A later run in a browser took 51.5 s from pressing the button to the first block number.
+Tunnel setup took 12.0 s in that run. In a browser it has taken from 15 to 52 s.
 
 ## Privacy limits
 
 - The RPC still reads your request and the address in it. It does not see your IP.
 - This is network privacy only. Onchain activity stays public.
-- A browser extension wallet sends through its own RPC and cannot be rerouted from a page. That is why Quietpipe signs in the page.
+- A page cannot reroute a browser extension wallet. Quietpipe signs in the page, or the wallet can use the [local proxy](#use-it-with-metamask-rabby-or-foundry). The proxy covers RPC calls only: the wallet's own price, token and phishing-list requests still go out directly.
+- Opening a transaction in a block explorer leaves the mixnet. The wallet reads the receipt over Nym and shows it, so the link is optional.
 - `connect-src` has to allow `wss:` because gateway names are only known at run time.
 - The audit covers one visit with no signing. It does not decode compressed or encrypted request bodies, and judges "other host" by the last two DNS labels.
 - The tunnel cannot be rebuilt in place. If an exit goes quiet, reload for a new circuit.
@@ -105,7 +110,7 @@ Tunnel setup took 8.3 s in that run. A later run in a browser took 51.5 s from p
 | Mixnet routing | Real: `@nymproject/mix-fetch` on the public Nym network |
 | Chain reads | Real: BSC testnet, BSC mainnet (read only), opBNB testnet |
 | Audit results | Real captures, dated in each file |
-| Sending a transaction | The code signs and broadcasts for real, but no transaction has been sent yet: the test wallet is unfunded |
+| Sending a transaction | The code signs and broadcasts for real, and a public node has answered it over the mixnet with "insufficient funds". No transaction has been confirmed on a public network: the test wallet is unfunded. The four-transaction run was rehearsed on a local fork of BSC testnet |
 | Traffic band and route diagram on the site | Illustrations of Nym's route, not live packet data |
 | "Who learns what" switch on the site | An explanation with example IP addresses; it sends nothing |
 
@@ -133,7 +138,7 @@ Audit any dApp:
 pnpm leaks https://pancakeswap.finance
 ```
 
-Send a testnet transfer and anchor the report hash over the mixnet (copy `.env.example` to `.env`, set a testnet-only key and fund its address first):
+Send four testnet transactions over the mixnet: a BNB transfer, a WBNB wrap, a BEP-20 transfer and the report hash (copy `.env.example` to `.env`, set a testnet-only key and fund its address first):
 
 ```bash
 pnpm send
@@ -144,6 +149,16 @@ Regenerate the routing report from a live run, about two minutes:
 ```bash
 pnpm report
 ```
+
+## Use it with MetaMask, Rabby or Foundry
+
+```bash
+pnpm proxy bsc-testnet
+```
+
+This opens `http://127.0.0.1:8545`, an RPC URL whose only way out is the mixnet. Add it as a custom network, or pass it to `cast --rpc-url`. `bsc` and `opbnb-testnet` work too. If the tunnel fails, the call fails. Web pages are refused, so a site you visit cannot use the port, and only the request body goes upstream.
+
+Checked with `cast` and `curl`. Not yet checked inside a wallet extension.
 
 ## Use the transport in your app
 
@@ -160,7 +175,8 @@ const client = createPublicClient({ chain: bscTestnet, transport: custom({ reque
 ## Layout
 
 ```
-src/core    transport, guard, leak classifier (unit tested)
+src/core    transport, broadcast, guard, leak classifier (unit tested)
+src/proxy   local RPC endpoint for other wallets
 src/audit   audit CLI and routing report
 src/web     wallet and proof UI
 brand       logo mark, colour and one-colour
