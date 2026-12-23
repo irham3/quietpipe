@@ -1,3 +1,4 @@
+import '@fontsource/righteous/latin-400.css';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import '@fontsource-variable/atkinson-hyperlegible-mono';
 import 'lenis/dist/lenis.css';

@@ -1,6 +1,7 @@
 import { CLEARNET_EXCEPTIONS } from '../core/routes';
 import type { AuditFile } from './audit-file';
 import type { Measurement } from './measure';
+import type { SiteCheck } from './site-check-file';
 
 export function median(values: readonly number[]): number | undefined {
   const sorted = [...values].sort((a, b) => a - b);
@@ -12,13 +13,15 @@ export function median(values: readonly number[]): number | undefined {
 const table = (head: string[], rows: (string | number)[][]) =>
   [head, head.map(() => '---'), ...rows].map((row) => `| ${row.join(' | ')} |`).join('\n');
 
-export function renderReport(run: Measurement, audits: readonly AuditFile[]): string {
+export function renderReport(run: Measurement, audits: readonly AuditFile[], site: SiteCheck): string {
   const flows = run.flows.map((flow) => [
     flow.label,
     flow.host,
     median(flow.mixnetMs) ?? `failed: ${flow.error ?? 'no reply'}`,
+    flow.mixnetMs.length ? Math.max(...flow.mixnetMs) : '',
     median(flow.directMs) ?? 'failed',
     `${flow.mixnetMs.length}/${flow.directMs.length}`,
+    flow.failures,
   ]);
   const sockets = new Map<string, number>();
   for (const s of run.sockets.filter((s) => s.phase !== 'baseline')) {
@@ -74,13 +77,19 @@ ${table(['Connection (phase)', 'Attempts'], [...sockets])}
 Result: ${run.bypassHosts.length === 0 ? 'PASS, no connection after setup to any host other than the tunnel hosts' : `FAIL, direct connections to ${run.bypassHosts.join(', ')}`}.
 Limits: it allows the tunnel hosts after setup, and does not see reused sockets, UDP or other threads.
 
-**Browser** (the web wallet): a \`fetch\` guard rejects any direct request to a routed host, and \`connect-src\` leaves every RPC host out, so the browser itself blocks a direct call. Press "Try to bypass" in the app to see both. Limits: neither layer covers cross-origin iframes or a browser extension's own traffic; this app loads neither.
+**Browser** (the web wallet): a \`fetch\` guard rejects any direct request to a routed host, and \`connect-src\` leaves every RPC host out, so the browser itself blocks a direct call. Press "Try to skip Nym" in the app to see both. Limits: neither layer covers cross-origin iframes or a browser extension's own traffic; this app loads neither.
+
+**Browser, observed**: \`pnpm check-site\` used the production build in ${site.browser} on ${site.checkedAt}. The wallet sent ${site.viaNym} RPC requests for reads and one payment attempt. The payment from the empty account ended with: "${site.payment}" The script then read Chrome's own network log, which also covers workers. As a control, it checked that the log does contain the Nym topology host.
+
+${table(['Host the page connected to'], site.hosts.map((host) => [host]))}
+
+Result: ${site.directRpcHosts.length === 0 ? 'PASS, no RPC host appears anywhere in the browser network log' : `FAIL, found ${site.directRpcHosts.join(', ')}`}. Raw data: [public/site-check.json](public/site-check.json).
 
 ## 4. Latency
 
 Tunnel setup, once per process or page load: ${run.setupMs} ms.
 
-${table(['Flow', 'RPC host', 'Mixnet median ms', 'Direct median ms', 'Runs (mixnet/direct)'], flows)}
+${table(['Flow', 'RPC host', 'Mixnet median ms', 'Mixnet slowest ms', 'Direct median ms', 'Runs (mixnet/direct)', 'Mixnet failures'], flows)}
 
 The broadcast row is a really signed transaction from an account with no funds: the node received it and answered "insufficient funds". It measures the path, not a confirmed transaction.
 

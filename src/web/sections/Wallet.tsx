@@ -4,8 +4,9 @@ import { formatUnits, isAddress, parseEther, toHex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { broadcast, type Transfer } from '../../core/broadcast';
 import { DEFAULT_NETWORK, type Network, NETWORKS } from '../../core/networks';
-import { createRpc } from '../../core/rpc';
+import { createRpc, type RpcArgs, RpcError } from '../../core/rpc';
 import { walletReads } from '../../core/wallet';
+import { Proof } from './Proof';
 import { logFlow, message, mixSend, openTunnel, useNet } from '../net';
 
 const KEY = 'quietpipe.testnet-key';
@@ -49,9 +50,23 @@ export function Wallet() {
   const [account] = useState(() => privateKeyToAccount(loadKey()));
   const [values, setValues] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [quiet, setQuiet] = useState(false);
   const [sent, setSent] = useState<{ hash?: string; status: string }>();
 
-  const request = useMemo(() => createRpc({ url: network.rpcUrl, send: mixSend, onFlow: logFlow }), [network]);
+  const request = useMemo(() => {
+    const rpc = createRpc({ url: network.rpcUrl, send: mixSend, onFlow: logFlow });
+    return async (args: RpcArgs) => {
+      try {
+        const result = await rpc(args);
+        setQuiet(false);
+        return result;
+      } catch (error) {
+        // An RPC error is still an answer. Anything else means the route went quiet.
+        setQuiet(!(error instanceof RpcError));
+        throw error;
+      }
+    };
+  }, [network]);
 
   async function refresh() {
     setBusy(true);
@@ -60,7 +75,11 @@ export function Wallet() {
       // Start the tunnel first so its setup time is not billed to the first call.
       await openTunnel();
       for (const read of walletReads(network, account.address)) {
-        const value = await request(read).then((v) => show(read.label, v, network), message);
+        const value = await request(read).then((v) => show(read.label, v, network), (error: unknown) => {
+          // On a quiet route the remaining reads would each wait as long, so stop here.
+          return error instanceof RpcError ? message(error) : undefined;
+        });
+        if (value === undefined) return;
         setValues((current) => ({ ...current, [read.label]: value }));
       }
     } catch {
@@ -100,97 +119,52 @@ export function Wallet() {
     void send({ to, value: parseEther(amount) });
   }
 
+  const line = { off: 'Not connected. Nothing has been sent', starting: 'Connecting to Nym. This takes 10 to 50 seconds', up: '', failed: '' }[tunnel.status];
   return (
-    <section id="wallet" aria-labelledby="wallet-title">
-      <div>
-      <h2 id="wallet-title">A wallet that only speaks through the mixnet</h2>
-      <p className="lede">A throwaway testnet key, made in this browser. Every read and broadcast goes through Nym, or it fails. There is no direct fallback.</p>
-      <div className="bar">
-        <label>
-          Network
-          <select value={network.id} disabled={busy} onChange={(e) => { setNetwork(NETWORKS.find((n) => n.id === e.target.value) ?? DEFAULT_NETWORK); setValues({}); setSent(undefined); }}>
-            {NETWORKS.map((n) => (
-              <option key={n.id} value={n.id}>
-                {n.name}
-                {n.testnet ? '' : ' (read only)'}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="button" className="primary" disabled={busy || tunnel.status === 'failed'} onClick={() => void refresh()}>
-          {tunnel.status === 'up' ? 'Read balances' : 'Start tunnel and read'}
-        </button>
-        <p role="status" className={`status ${tunnel.status}`}>
-          {tunnel.status === 'off' && 'Tunnel off. Nothing has been sent.'}
-          {tunnel.status === 'starting' && 'Building the tunnel, usually 5 to 30 s'}
-          {tunnel.status === 'up' && `Tunnel up after ${(tunnel.setupMs / 1000).toFixed(1)} s`}
-          {tunnel.status === 'failed' && `Tunnel failed: ${tunnel.error}`}
-        </p>
-        {tunnel.status === 'failed' && (
-          <button type="button" onClick={() => { location.reload(); }}>
-            Reload for a new circuit
-          </button>
-        )}
+    <section className="desk" id="wallet" aria-labelledby="wallet-title">
+      <div className="desk-head">
+        <h2 id="wallet-title">Try the wallet on testnet</h2>
+        <p>It makes a throwaway key in this browser and sends every request through Nym. If Nym is down, the request fails; it never goes direct</p>
       </div>
-      <p className="address">
-        <span>Address</span> <code>{account.address}</code>
-      </p>
-      </div>
-      <div>
-      <MotionConfig reducedMotion="user">
-        <dl className="reads">
-          {walletReads(network, account.address).map(({ label }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>
-                {values[label] ? (
-                  <motion.span initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
-                    {values[label]}
-                  </motion.span>
-                ) : (
-                  <span className="muted">not read</span>
-                )}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </MotionConfig>
-      {network.testnet && values['BNB balance'] === '0 BNB' && (
-        <p className="muted">This address holds no test BNB, so a send will be refused by the chain. Reading and the proof below work without funds.</p>
-      )}
-      {network.testnet ? (
-        <form onSubmit={submit}>
-          <label>
-            To
-            <input name="to" defaultValue={account.address} spellCheck={false} autoComplete="off" required />
-          </label>
-          <label>
-            Amount ({network.chainId === 97 ? 'tBNB' : 'opBNB testnet BNB'})
-            <input name="amount" defaultValue="0.0001" inputMode="decimal" autoComplete="off" required />
-          </label>
-          <button type="submit" disabled={busy}>
-            Send over mixnet
-          </button>
-          <button type="button" disabled={busy} onClick={() => void sha256('./report.json').then((hash) => send({ to: account.address, value: 0n, data: hash }), (e: unknown) => { setSent({ status: message(e) }); })}>
-            Anchor the report hash
-          </button>
-        </form>
-      ) : (
-        <p className="muted">Mainnet is read only here. Never send real funds to this address.</p>
-      )}
-      {sent && (
-        <p role="status" className="sent">
-          {sent.status}
-          {sent.hash && (
-            <>
-              {'. '}
-              <a href={`${network.explorer}/tx/${sent.hash}`} rel="noreferrer" target="_blank">
-                View on the explorer (leaves the mixnet)
-              </a>
-            </>
+      <div className="desk-grid">
+        <section className="board" aria-label="Balances">
+          <div className="who">
+            <select aria-label="Network" value={network.id} disabled={busy} onChange={(e) => { setNetwork(NETWORKS.find((n) => n.id === e.target.value) ?? DEFAULT_NETWORK); setValues({}); setSent(undefined); }}>
+              {NETWORKS.map((n) => <option key={n.id} value={n.id}>{n.name}{n.testnet ? '' : ' (read only)'}</option>)}
+            </select>
+            <code>{account.address}</code>
+          </div>
+          <MotionConfig reducedMotion="user">
+            <dl>{walletReads(network, account.address).map(({ label }) => (
+              <div key={label}><dt>{label}</dt><dd>{values[label] && <motion.span initial={{ x: 90 }} animate={{ x: 0 }} transition={{ type: 'spring', stiffness: 240, damping: 24 }}>{values[label]}</motion.span>}</dd></div>
+            ))}</dl>
+          </MotionConfig>
+          <div className="go">
+            {tunnel.status === 'failed' || quiet
+              ? <button type="button" className="send" onClick={() => { location.reload(); }}>Reload and try another route</button>
+              : <button type="button" className="send" disabled={busy} onClick={() => void refresh()}>{tunnel.status === 'up' ? 'Read again' : 'Connect and read balances'}</button>}
+            <p role="status" className="status">{quiet ? 'This Nym route stopped answering. Reload to get a new one; nothing went direct' : tunnel.status === 'up' ? `Connected through Nym in ${(tunnel.setupMs / 1000).toFixed(1)} s` : tunnel.status === 'failed' ? `Could not connect: ${tunnel.error}` : line}</p>
+          </div>
+        </section>
+        <section className="form" aria-labelledby="form-title">
+          <h3 id="form-title">Send test BNB</h3>
+          {network.testnet ? (
+            <form onSubmit={submit}>
+              <label>To<input name="to" defaultValue={account.address} spellCheck={false} autoComplete="off" required /></label>
+              <label>Amount in {network.chainId === 97 ? 'tBNB' : 'opBNB testnet BNB'}<input name="amount" defaultValue="0.0001" inputMode="decimal" autoComplete="off" required /></label>
+              <button type="submit" className="send" disabled={busy}>Send through Nym</button>
+              <button type="button" className="plain" disabled={busy} onClick={() => void sha256('./report.json').then((hash) => send({ to: account.address, value: 0n, data: hash }), (e: unknown) => { setSent({ status: message(e) }); })}>Record the report’s hash onchain</button>
+            </form>
+          ) : <p>Mainnet is read only here. Never send real funds to this address</p>}
+          {network.testnet && !sent && values['BNB balance'] === '0 BNB' && <p>This new address has no test BNB, so the chain will refuse a payment. Reading works without it</p>}
+          {sent && (
+            <p role="status" className="sent">
+              {sent.status}
+              {sent.hash && <> <a href={`${network.explorer}/tx/${sent.hash}`} rel="noreferrer" target="_blank">View on the explorer (leaves Nym)</a></>}
+            </p>
           )}
-        </p>
-      )}
+        </section>
+        <Proof />
       </div>
     </section>
   );

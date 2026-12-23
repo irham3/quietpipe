@@ -1,15 +1,17 @@
+import { GithubLogoIcon } from '@phosphor-icons/react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { useEffect } from 'react';
 import type { AuditFile } from '../audit/audit-file';
+import type { Measurement } from '../audit/measure';
+import { REDUCED } from './hooks';
 import { Hero } from './sections/Hero';
 import { Leaks } from './sections/Leaks';
-import { Observer } from './sections/Observer';
-import { Proof } from './sections/Proof';
+import { Limits } from './sections/Limits';
+import { Mix } from './sections/Mix';
 import { Report } from './sections/Report';
-import { Route } from './sections/Route';
 import { Wallet } from './sections/Wallet';
 import { getJson, useJson } from './useJson';
 
@@ -20,10 +22,12 @@ const loadAudits = async () => {
   return Promise.all(names.map((name) => getJson<AuditFile>(`./audits/${name}`)));
 };
 
+const loadReport = () => getJson<Measurement>('./report.json');
+
 function useSmoothScroll(): void {
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const lenis = new Lenis({ anchors: true });
+    if (REDUCED) return;
+    const lenis = new Lenis({ anchors: { offset: -64 } });
     const tick = (time: number) => {
       lenis.raf(time * 1000);
     };
@@ -56,35 +60,31 @@ export function App() {
   useSmoothScroll();
   useFreshTriggers();
   const audits = useJson(loadAudits);
+  const report = useJson(loadReport);
   return (
     <>
-      <a className="skip" href="#top">
-        Skip to content
-      </a>
-      <header>
-        <a className="mark" href="#top">
-          <img src="./favicon.svg" alt="" width="28" height="28" />
-          Quietpipe
-        </a>
+      <a className="skip" href="#top">Skip to content</a>
+      <header className="top">
+        <a className="brand" href="#top"><img src="./favicon.svg" alt="" width="36" height="36" /> Quietpipe</a>
         <nav aria-label="Sections">
-          <a href="#route">How</a>
-          <a href="#wallet">Wallet</a>
-          <a href="#proof">Proof</a>
-          <a href="#report">Report</a>
-          <a href="https://github.com/irham3/quietpipe" rel="noreferrer">Code</a>
+          <a href="#audits">Who sees your IP</a>
+          <a href="#how">How it works</a>
+          <a href="#report">Speed</a>
+          <a href="#limits">Limits</a>
         </nav>
+        <a className="send small" href="#wallet">Try the wallet</a>
       </header>
       <main id="top">
-        <Hero />
-        <Observer />
+        <Hero report={report} />
         <Leaks audits={audits} />
-        <Route />
+        <Mix />
         <Wallet />
-        <Proof />
-        <Report />
+        <Report report={report} />
+        <Limits />
       </main>
       <footer>
-        The mixnet hides your IP address from servers. It does not hide the address you ask about, or anything already onchain.
+        <span>Nym track, BNB Chain Privacy Hackathon. Testnet keys only</span>
+        <a href="https://github.com/irham3/quietpipe" rel="noreferrer"><GithubLogoIcon weight="fill" aria-hidden="true" /> irham3/quietpipe</a>
       </footer>
     </>
   );
