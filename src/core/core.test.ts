@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createServer, request as httpRequest } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { createHandler } from '../proxy/handler';
+import { broadcast } from './broadcast';
 import { BypassError, installGuard } from './guard';
 import { summarize } from './leaks';
-import { createRpc, RpcError } from './rpc';
+import { DEFAULT_NETWORK } from './networks';
+import { createRpc, type RpcArgs, RpcError } from './rpc';
 
 const ADDRESS = '0x1111111111111111111111111111111111abcdef';
 
@@ -48,5 +54,49 @@ describe('summarize', () => {
     );
     expect(hosts[0]).toMatchObject({ host: 'rpc.other', category: 'rpc', gotAddress: true, firstParty: false, rpcMethods: ['eth_call'] });
     expect(hosts[1]).toMatchObject({ firstParty: true, gotAddress: false });
+  });
+});
+
+describe('broadcast', () => {
+  const account = privateKeyToAccount(generatePrivateKey());
+  const chain = (onSend: () => Promise<unknown>) => vi.fn(({ method, params }: RpcArgs): Promise<unknown> => {
+    if (method === 'eth_sendRawTransaction') return onSend();
+    if (method === 'eth_getTransactionReceipt') return Promise.resolve({ transactionHash: (params as string[])[0], status: '0x1', blockNumber: '0x5', gasUsed: '0x5208', logs: [] });
+    return Promise.resolve('0x1');
+  });
+  const run = (request: ReturnType<typeof chain>) => broadcast(request, DEFAULT_NETWORK, account, { to: account.address, value: 1n }, () => undefined);
+  const sends = (request: ReturnType<typeof chain>) => request.mock.calls.filter(([{ method }]) => method === 'eth_sendRawTransaction').length;
+
+  it('checks the receipt instead of sending again when the broadcast reply is lost', async () => {
+    const request = chain(() => Promise.reject(new Error('no reply within 60 s')));
+    await expect(run(request)).resolves.toMatchObject({ status: 'success' });
+    expect(sends(request)).toBe(1);
+  });
+
+  it('stops when the node refuses the transaction', async () => {
+    await expect(run(chain(() => Promise.reject(new RpcError('insufficient funds', -32000))))).rejects.toThrow('insufficient funds');
+  });
+});
+
+describe('proxy', () => {
+  it('serves local tools, refuses web pages and rebound hosts, and never falls back', async () => {
+    const send = vi.fn(() => Promise.resolve(new Response('{"result":"0x61"}')));
+    const handle = createHandler('https://rpc.example', send, () => undefined);
+    const server = createServer((req, res) => void handle(req, res)).listen(0, '127.0.0.1');
+    await new Promise((resolve) => server.once('listening', resolve));
+    const { port } = server.address() as AddressInfo;
+    const post = (headers: Record<string, string>) =>
+      new Promise<number | undefined>((resolve, reject) => {
+        const req = httpRequest({ port, host: '127.0.0.1', method: 'POST', headers }, (res) => { res.resume(); resolve(res.statusCode); });
+        req.on('error', reject).end('{"jsonrpc":"2.0","id":1,"method":"eth_chainId"}');
+      });
+    expect(await post({ origin: 'https://evil.example' })).toBe(403);
+    expect(await post({ host: 'evil.example' })).toBe(403);
+    expect(send).not.toHaveBeenCalled();
+    expect(await post({ cookie: 'secret' })).toBe(200);
+    expect(send).toHaveBeenCalledWith('https://rpc.example', expect.objectContaining({ headers: { 'content-type': 'application/json' } }));
+    send.mockRejectedValueOnce(new Error('tunnel down'));
+    expect(await post({ origin: 'chrome-extension://abc' })).toBe(502);
+    server.close();
   });
 });

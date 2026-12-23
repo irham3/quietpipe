@@ -82,6 +82,8 @@ Tunnel setup, once per process or page load: ${run.setupMs} ms.
 
 ${table(['Flow', 'RPC host', 'Mixnet median ms', 'Direct median ms', 'Runs (mixnet/direct)'], flows)}
 
+The broadcast row is a really signed transaction from an account with no funds: the node received it and answered "insufficient funds". It measures the path, not a confirmed transaction.
+
 The first call to a host pays DNS, TCP and TLS through the mixnet, so it is several times slower than later ones.
 
 ## 5. What BNB dApps send today

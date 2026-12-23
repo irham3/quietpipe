@@ -63,7 +63,7 @@ export function openTunnel(): Promise<FetchLike> {
       set({ tunnel: { status: 'up', setupMs: Math.round(performance.now() - started) } });
       return mixFetch;
     } catch (error) {
-      set({ tunnel: { status: 'failed', error: message(error) } });
+      set({ tunnel: { status: 'failed', error: navigator.onLine ? message(error) : 'this device is offline. Nothing was sent' } });
       throw error;
     }
   })();

@@ -1,15 +1,13 @@
 import { motion, MotionConfig } from 'motion/react';
 import { type SyntheticEvent, useMemo, useState } from 'react';
-import { createPublicClient, createWalletClient, custom, defineChain, formatUnits, isAddress, parseEther, toHex } from 'viem';
+import { formatUnits, isAddress, parseEther, toHex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { broadcast, type Transfer } from '../../core/broadcast';
 import { DEFAULT_NETWORK, type Network, NETWORKS } from '../../core/networks';
 import { createRpc } from '../../core/rpc';
 import { walletReads } from '../../core/wallet';
 import { logFlow, message, mixSend, openTunnel, useNet } from '../net';
 
-/** Signing needs only the id and the gas currency; `viem/chains` would ship every chain. */
-const chainFor = (network: Network) =>
-  defineChain({ id: network.chainId, name: network.name, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, rpcUrls: { default: { http: [network.rpcUrl] } } });
 const KEY = 'quietpipe.testnet-key';
 
 /** Falls back to a key for this page only when storage is blocked. */
@@ -72,17 +70,17 @@ export function Wallet() {
     }
   }
 
-  async function broadcast(to: `0x${string}`, value: bigint, data?: `0x${string}`) {
+  async function send(transfer: Transfer) {
     setBusy(true);
     setSent({ status: 'Signing here, broadcasting through the mixnet' });
     let hash: `0x${string}` | undefined;
     try {
-      const chain = chainFor(network);
-      const transport = custom({ request }, { retryCount: 0 });
-      hash = await createWalletClient({ account, chain, transport }).sendTransaction({ to, value, data });
-      setSent({ hash, status: 'Broadcast. Waiting for the receipt' });
-      const receipt = await createPublicClient({ chain, transport, pollingInterval: 4000 }).waitForTransactionReceipt({ hash });
-      setSent({ hash, status: receipt.status === 'success' ? `Confirmed in block ${receipt.blockNumber}` : 'Reverted' });
+      const receipt = await broadcast(request, network, account, transfer, (signed) => {
+        hash = signed;
+        setSent({ hash, status: 'Broadcasting, then waiting for the receipt' });
+      });
+      const result = receipt.status === 'success' ? 'Confirmed' : 'Reverted';
+      setSent({ hash, status: `${result} in block ${receipt.blockNumber.toLocaleString('en-US')}, ${receipt.gasUsed.toLocaleString('en-US')} gas. Receipt read over the mixnet` });
     } catch (error) {
       setSent({ hash, status: message(error) });
     } finally {
@@ -99,7 +97,7 @@ export function Wallet() {
       setSent({ status: 'Enter a 0x address and an amount such as 0.001' });
       return;
     }
-    void broadcast(to, parseEther(amount));
+    void send({ to, value: parseEther(amount) });
   }
 
   return (
@@ -173,7 +171,7 @@ export function Wallet() {
           <button type="submit" disabled={busy}>
             Send over mixnet
           </button>
-          <button type="button" disabled={busy} onClick={() => void sha256('./report.json').then((hash) => broadcast(account.address, 0n, hash), (e: unknown) => { setSent({ status: message(e) }); })}>
+          <button type="button" disabled={busy} onClick={() => void sha256('./report.json').then((hash) => send({ to: account.address, value: 0n, data: hash }), (e: unknown) => { setSent({ status: message(e) }); })}>
             Anchor the report hash
           </button>
         </form>
@@ -187,7 +185,7 @@ export function Wallet() {
             <>
               {'. '}
               <a href={`${network.explorer}/tx/${sent.hash}`} rel="noreferrer" target="_blank">
-                View the transaction
+                View on the explorer (leaves the mixnet)
               </a>
             </>
           )}

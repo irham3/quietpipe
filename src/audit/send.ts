@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { mixFetch, setupMixTunnel } from '@nymproject/mix-fetch';
-import { createPublicClient, createWalletClient, custom, formatEther, parseEther } from 'viem';
+import { formatEther } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { bscTestnet } from 'viem/chains';
 import { DEFAULT_NETWORK } from '../core/networks';
 import { createRpc } from '../core/rpc';
+import { sendProof } from './proof';
 
-/** Signs locally, broadcasts over the mixnet: one transfer and one report-hash anchor. */
+/** Runs the onchain proof over the mixnet with the testnet key in .env. */
 const key = process.env.TESTNET_PRIVATE_KEY;
 if (!key?.startsWith('0x')) {
   console.error('set TESTNET_PRIVATE_KEY in .env (testnet only)');
@@ -16,11 +16,8 @@ if (!key?.startsWith('0x')) {
 const account = privateKeyToAccount(key as `0x${string}`);
 
 await setupMixTunnel();
-const transport = custom({ request: createRpc({ url: DEFAULT_NETWORK.rpcUrl, send: mixFetch }) }, { retryCount: 0 });
-const reader = createPublicClient({ chain: bscTestnet, transport, pollingInterval: 4000 });
-const wallet = createWalletClient({ account, chain: bscTestnet, transport });
-
-const balance = await reader.getBalance({ address: account.address });
+const request = createRpc({ url: DEFAULT_NETWORK.rpcUrl, send: mixFetch });
+const balance = BigInt((await request({ method: 'eth_getBalance', params: [account.address, 'latest'] })) as string);
 console.log(`${account.address} holds ${formatEther(balance)} tBNB`);
 if (balance === 0n) {
   console.error('no testnet BNB yet: fund this address from a faucet, then run again');
@@ -28,13 +25,5 @@ if (balance === 0n) {
 }
 
 const report = await readFile(new URL('../../public/report.json', import.meta.url));
-const sends = [
-  { label: 'transfer', value: parseEther('0.00001'), data: undefined },
-  { label: 'report hash anchor', value: 0n, data: `0x${createHash('sha256').update(report).digest('hex')}` as const },
-];
-for (const { label, value, data } of sends) {
-  const hash = await wallet.sendTransaction({ to: account.address, value, data });
-  const receipt = await reader.waitForTransactionReceipt({ hash });
-  console.log(`${label}: ${receipt.status} ${DEFAULT_NETWORK.explorer}/tx/${hash}`);
-}
+await sendProof(request, DEFAULT_NETWORK, account, `0x${createHash('sha256').update(report).digest('hex')}`);
 process.exit(0);

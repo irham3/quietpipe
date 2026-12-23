@@ -16,6 +16,7 @@
     "test": "vitest run",
     "leaks": "tsx src/audit/cli.ts",
     "report": "tsx src/audit/report.ts",
+    "proxy": "tsx src/proxy/cli.ts",
     "send": "tsx --env-file=.env src/audit/send.ts"
   },
   "dependencies": {
