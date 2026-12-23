@@ -171,7 +171,18 @@ pnpm proxy bsc-testnet
 
 This opens `http://127.0.0.1:8545`, an RPC URL whose only way out is the mixnet. Add it as a custom network, or pass it to `cast --rpc-url`. `bsc` and `opbnb-testnet` work too. If the tunnel fails, the call fails. Web pages are refused, so a site you visit cannot use the port, and only the request body goes upstream.
 
-Checked with `cast` and `curl`. Not yet checked inside a wallet extension.
+Checked with `cast` and `curl`. Not yet checked inside a wallet extension. This is Foundry reading BNB Smart Chain through `pnpm proxy bsc` on 23 December 2026:
+
+```console
+$ cast chain-id
+56
+$ cast block-number
+141059902
+$ cast call 0x10ED43C718714eb63d5aA57B78B54704E256024E "getAmountsOut(uint256,address[])(uint256[])" 1000000000000000000 "[0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c,0x55d398326f99059fF775485246999027B3197955]"
+[1000000000000000000 [1e18], 448694602725492275734 [4.486e20]]
+```
+
+The last call asks the PancakeSwap router what 1 WBNB is worth in USDT. The first call took 6.6 s and the others 0.6 to 5 s. An attempt just before it found no Nym route and stopped without sending anything.
 
 ## Use the transport in your app
 
