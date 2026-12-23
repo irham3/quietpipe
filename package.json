@@ -1,7 +1,7 @@
 {
   "name": "quietpipe",
   "version": "0.1.0",
-  "description": "Shows which servers learn your IP and wallet address when you use a BNB Chain app, and routes that traffic through the Nym mixnet so they can't.",
+  "description": "Shows which servers learn your IP and wallet address when you use a BNB Chain app, and gives you a wallet that asks through the Nym mixnet, so the RPC server can't see your IP.",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -16,19 +16,26 @@
     "test": "vitest run",
     "leaks": "tsx src/audit/cli.ts",
     "report": "tsx src/audit/report.ts",
+    "check-site": "tsx src/audit/site-check.ts",
     "proxy": "tsx src/proxy/cli.ts",
     "send": "tsx --env-file=.env src/audit/send.ts"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.1",
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource/righteous": "^5.3.1",
     "@gsap/react": "^2.1.2",
+    "@number-flow/react": "^0.6.2",
     "@nymproject/mix-fetch": "^3.1.2",
+    "@phosphor-icons/react": "^2.1.10",
+    "@radix-ui/react-select": "^2.5.1",
+    "@radix-ui/react-toggle-group": "^1.2.6",
     "gsap": "^3.15.1",
     "lenis": "^1.3.32",
     "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "three": "^0.188.0",
     "viem": "^2.58.14"
   },
   "devDependencies": {
@@ -36,6 +43,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { UnknownRpcError } from 'viem';
 import { installGuard } from '../core/guard';
 import { NETWORKS } from '../core/networks';
 import type { Flow } from '../core/routes';
@@ -74,6 +75,8 @@ export function openTunnel(): Promise<FetchLike> {
 export const mixSend: FetchLike = async (url, init) => (await openTunnel())(url, init);
 
 export function message(error: unknown): string {
+  // viem hides the cause of an unknown transport error behind a generic sentence.
+  if (error instanceof UnknownRpcError) return error.details;
   if (error && typeof error === 'object' && 'shortMessage' in error && typeof error.shortMessage === 'string') return error.shortMessage;
   return error instanceof Error ? error.message : String(error);
 }

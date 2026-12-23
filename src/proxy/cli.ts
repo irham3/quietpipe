@@ -13,7 +13,12 @@ if (!network || !Number.isInteger(port)) {
 }
 
 console.log('Building the tunnel');
-await setupMixTunnel();
+try {
+  await setupMixTunnel();
+} catch (error) {
+  console.error(`Nym did not open a route: ${error instanceof Error ? error.message : String(error)}. Nothing was sent. Run it again for another route.`);
+  process.exit(1);
+}
 const handle = createHandler(network.rpcUrl, mixFetch, console.log);
 createServer((req, res) => {
   void handle(req, res).catch(() => {

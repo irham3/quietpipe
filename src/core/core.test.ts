@@ -21,6 +21,11 @@ describe('createRpc', () => {
     expect(flows).toEqual([false]);
   });
 
+  it('gives up when the reply starts but never finishes', async () => {
+    const send = () => Promise.resolve(new Response(new ReadableStream()));
+    await expect(createRpc({ url: 'https://rpc.example', send, timeoutMs: 5 })({ method: 'eth_chainId' })).rejects.toThrow('no reply');
+  });
+
   it('surfaces JSON-RPC errors with their code', async () => {
     const send = () => Promise.resolve(new Response(JSON.stringify({ error: { code: -32000, message: 'insufficient funds' } })));
     await expect(createRpc({ url: 'https://rpc.example', send })({ method: 'eth_sendRawTransaction' })).rejects.toEqual(new RpcError('insufficient funds', -32000));

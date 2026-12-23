@@ -16,6 +16,8 @@ export interface FlowResult {
   host: string;
   mixnetMs: number[];
   directMs: number[];
+  /** Mixnet attempts that got no answer. */
+  failures: number;
   /** Set when every mixnet attempt failed. */
   error?: string;
 }
@@ -81,11 +83,12 @@ export async function measure(flows: readonly TimedFlow[], runs: number): Promis
   const mixnetIp = await sourceIp(mixFetch);
   const results: FlowResult[] = [];
   for (const flow of flows) {
-    const result: FlowResult = { label: flow.label, host: new URL(flow.url).host, mixnetMs: [], directMs: [] };
+    const result: FlowResult = { label: flow.label, host: new URL(flow.url).host, mixnetMs: [], directMs: [], failures: 0 };
     for (let run = 0; run < runs; run++) {
       try {
         result.mixnetMs.push(await time(flow, mixFetch));
       } catch (error) {
+        result.failures++;
         result.error = error instanceof Error ? error.message : String(error);
       }
     }
