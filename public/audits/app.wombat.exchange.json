@@ -1,0 +1,59 @@
+{
+  "url": "https://app.wombat.exchange",
+  "capturedAt": "2026-12-23T15:40:45.028Z",
+  "seconds": 25,
+  "walletConnected": true,
+  "canary": "0x76340940e3a9Bff81eacD4e09242F7360C32624B",
+  "hosts": [
+    {
+      "host": "bsc.publicnode.com",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 322,
+      "gotAddress": true,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "app.wombat.exchange",
+      "firstParty": true,
+      "category": "api",
+      "requests": 135,
+      "gotAddress": true,
+      "rpcMethods": []
+    },
+    {
+      "host": "api.dexscreener.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 21,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "hermes.pyth.network",
+      "firstParty": false,
+      "category": "api",
+      "requests": 16,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "api.wombat.exchange",
+      "firstParty": true,
+      "category": "api",
+      "requests": 4,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "api.coingecko.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 3,
+      "gotAddress": false,
+      "rpcMethods": []
+    }
+  ]
+}

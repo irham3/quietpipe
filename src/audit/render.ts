@@ -29,7 +29,7 @@ export function renderReport(run: Measurement, audits: readonly AuditFile[]): st
     new URL(audit.url).host,
     audit.hosts.length,
     audit.hosts.filter((h) => !h.firstParty).length,
-    audit.hosts.filter((h) => h.gotAddress && !h.firstParty).map((h) => h.host).join(', ') || 'none seen',
+    audit.hosts.filter((h) => h.gotAddress && !h.firstParty).map((h) => h.host).join(', ') || (audit.walletConnected ? 'none seen' : 'not tested, the app never read the wallet'),
     audit.capturedAt.slice(0, 10),
   ]);
 

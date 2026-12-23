@@ -1,0 +1,219 @@
+{
+  "url": "https://app.avalonfinance.xyz",
+  "capturedAt": "2026-12-23T15:41:58.716Z",
+  "seconds": 25,
+  "walletConnected": true,
+  "canary": "0xbef7fF72C9a284a3C2160D15861919E396b2d754",
+  "hosts": [
+    {
+      "host": "ethereum-rpc.publicnode.com",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 11,
+      "gotAddress": true,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "bsc-rpc.publicnode.com",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 2,
+      "gotAddress": true,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "evm-rpc.nibiru.fi",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "mantle-rpc.publicnode.com",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "sonic-rpc.publicnode.com",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "public-en.node.kaia.io",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "public-node.rsk.co",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "taiko-rpc.publicnode.com",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "rpc.plume.org",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "rpc.ankr.com",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "binance.nodereal.io",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "bscrpc.com",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "bsc-dataseed2.ninicoin.io",
+      "firstParty": false,
+      "category": "rpc",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": [
+        "eth_call"
+      ]
+    },
+    {
+      "host": "www.google-analytics.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "analytics.google.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "www.googletagmanager.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "static.cloudflareinsights.com",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "stats.g.doubleclick.net",
+      "firstParty": false,
+      "category": "analytics",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "explorer-api.walletconnect.com",
+      "firstParty": false,
+      "category": "wallet-service",
+      "requests": 10,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "pulse.walletconnect.org",
+      "firstParty": false,
+      "category": "wallet-service",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "app.avalonfinance.xyz",
+      "firstParty": true,
+      "category": "api",
+      "requests": 70,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "nbstream.binance.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 21,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "www.google.co.id",
+      "firstParty": false,
+      "category": "asset",
+      "requests": 1,
+      "gotAddress": false,
+      "rpcMethods": []
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "url": "https://www.asterdex.com",
+  "capturedAt": "2026-12-23T15:40:06.382Z",
+  "seconds": 25,
+  "walletConnected": false,
+  "canary": "0xb08a5f83f9605f00029cB84bF69ceB9e9378dcDe",
+  "hosts": [
+    {
+      "host": "explorer-api.walletconnect.com",
+      "firstParty": false,
+      "category": "wallet-service",
+      "requests": 11,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "static.asterdexfx.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 59,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "www.asterdex.com",
+      "firstParty": true,
+      "category": "api",
+      "requests": 3,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "static.asterdexstatic.com",
+      "firstParty": false,
+      "category": "api",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "dk8ppttyqe644.cloudfront.net",
+      "firstParty": false,
+      "category": "api",
+      "requests": 2,
+      "gotAddress": false,
+      "rpcMethods": []
+    },
+    {
+      "host": "static2.asterdexfx.com",
+      "firstParty": false,
+      "category": "asset",
+      "requests": 25,
+      "gotAddress": false,
+      "rpcMethods": []
+    }
+  ]
+}

@@ -65,11 +65,15 @@ Each row is one headless visit with a freshly made, empty "canary" wallet addres
 
 | dApp | Hosts that saw the IP | Other domains | Other domains that also got the address | Captured |
 | --- | --- | --- | --- | --- |
-| four.meme | 10 | 7 | none seen | 2026-12-20 |
+| app.avalonfinance.xyz | 23 | 22 | ethereum-rpc.publicnode.com, bsc-rpc.publicnode.com | 2026-12-23 |
+| app.wombat.exchange | 6 | 4 | bsc.publicnode.com | 2026-12-23 |
+| flap.sh | 8 | 7 | bsc-dataseed.bnbchain.org | 2026-12-23 |
+| four.meme | 10 | 7 | not tested, the app never read the wallet | 2026-12-20 |
 | lista.org | 9 | 6 | lb.drpc.live | 2026-12-20 |
 | pancakeswap.finance | 28 | 25 | nodes.pancakeswap.info, o1092725.ingest.sentry.io, proofs.pancakeswap.com, wallet-api.pancakeswap.com | 2026-12-20 |
 | thena.fi | 19 | 16 | bsc-dataseed2.ninicoin.io, api-desk.metacrm.inc, nameapi.space.id, squid.subsquid.io | 2026-12-20 |
 | venus.io | 18 | 16 | bsc-mainnet.nodereal.io, eth-mainnet.nodereal.io, o4506223468281856.ingest.us.sentry.io, api.merkl.xyz | 2026-12-20 |
+| www.asterdex.com | 6 | 5 | not tested, the app never read the wallet | 2026-12-23 |
 
 ## What the mixnet does not hide
 
