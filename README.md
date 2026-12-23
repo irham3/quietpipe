@@ -1,4 +1,4 @@
-![Quietpipe: the hosts that see your IP, and a wallet that reaches BNB Chain through the Nym mixnet](public/og.png)
+![Quietpipe: a wallet's request passes the Nym mixnet, so the BNB Chain server sees Nym's IP address](public/og.png)
 
 # <img src="public/favicon.svg" alt="" width="32" height="32"> Quietpipe
 
@@ -10,19 +10,26 @@ Quietpipe shows which servers learn your IP and wallet address when you use a BN
 
 Built for the Nym track of the BNB Chain Privacy Hackathon.
 
+| Judged on | Evidence | State |
+|---|---|---|
+| Network-flow coverage | [Every flow and its route](ROUTING-REPORT.md#1-outbound-flows), and [a run of the site in Chrome](public/site-check.json) with no direct RPC connection | Met |
+| Routing report | [ROUTING-REPORT.md](ROUTING-REPORT.md), generated from raw data | Met |
+| End to end on BNB Chain | [Reads and signing](#what-is-real) on BSC testnet over Nym | No confirmed transaction yet |
+| BNB stack | BSC testnet, BSC mainnet reads, opBNB testnet, BEP-20 calls, [local RPC endpoint](#use-it-with-metamask-rabby-or-foundry) | Partly |
+
 ## The problem
 
 Opening a dApp sends requests to many servers, and each one sees your IP address. Some also receive your wallet address, which ties an onchain history to a network location. On 20 December 2026, one visit to PancakeSwap with an empty test wallet reached 25 other hosts, and 4 of them received the address: 3 run by PancakeSwap itself and 1 by Sentry, an error tracker. Nine BNB apps were audited on 20 and 23 December 2026. Seven of them read the test wallet, and in each of those seven visits at least one host on another domain received the address. The captures are in [public/audits](public/audits), and [ROUTING-REPORT.md §5](ROUTING-REPORT.md#5-what-bnb-dapps-send-today) lists the hosts.
 
-![Quietpipe showing the servers reached by one visit to PancakeSwap](docs/desktop.png)
+![The first screen of Quietpipe: wallet, Nym mixnet and server, with the IP address the server sees](docs/desktop.png)
 
 ## Try it
 
 Open https://quietpipe-lovat.vercel.app. No extension or funds needed.
 
-1. Press "Start tunnel and read". BSC testnet balance, nonce, gas price and a BEP-20 balance arrive through the mixnet. The first tunnel takes a few seconds.
-2. Press "Compare both paths" to see the two IP addresses a server would get.
-3. Press "Try to bypass" to watch a direct request get refused.
+1. Press "Connect and read balances". BSC testnet balance, nonce, gas price and a BEP-20 balance arrive through the mixnet. The first tunnel takes a few seconds.
+2. Press "Compare my two IPs" to see the two IP addresses a server would get.
+3. Press "Try to skip Nym" to watch a direct request get refused.
 
 ## What an observer sees
 
@@ -67,30 +74,30 @@ sequenceDiagram
 
 ## What it costs in time
 
-Median of three calls per path, one run of `pnpm report` on 2026-12-23. Source: [public/report.json](public/report.json).
+15 calls per flow and path, one run of `pnpm report` on 2026-12-23. No mixnet call failed. Source: [public/report.json](public/report.json).
 
 ```mermaid
 xychart-beta
-  title "Milliseconds per call: mixnet (tall bar) and direct (short bar)"
+  title "Median milliseconds per call: mixnet (tall bar) and direct (short bar)"
   x-axis ["Block", "Balance", "Nonce", "Gas price", "BEP-20", "Broadcast", "Receipt"]
-  y-axis "ms" 0 --> 2800
-  bar [817, 742, 662, 823, 1229, 2667, 888]
-  bar [222, 207, 199, 205, 213, 219, 209]
+  y-axis "ms" 0 --> 1200
+  bar [808, 655, 833, 836, 852, 804, 1016]
+  bar [411, 238, 213, 210, 217, 222, 243]
 ```
 
-| Call | Mixnet ms | Direct ms |
-|---|---|---|
-| Latest block | 817 | 222 |
-| BNB balance | 742 | 207 |
-| Nonce | 662 | 199 |
-| Gas price | 823 | 205 |
-| BEP-20 balance | 1229 | 213 |
-| Signed broadcast, refused for lack of funds | 2667 | 219 |
-| Receipt poll, nothing mined | 888 | 209 |
-| Latest block, BSC mainnet | 518 | 205 |
-| Latest block, opBNB testnet | 856 | 102 |
+| Call | Mixnet median ms | Mixnet slowest ms | Direct median ms |
+|---|---|---|---|
+| Latest block | 808 | 11,999 | 411 |
+| BNB balance | 655 | 3,799 | 238 |
+| Nonce | 833 | 1,955 | 213 |
+| Gas price | 836 | 2,315 | 210 |
+| WBNB balance (BEP-20) | 852 | 1,793 | 217 |
+| Signed broadcast, refused for lack of funds | 804 | 1,345 | 222 |
+| Receipt poll, nothing mined | 1016 | 2,645 | 243 |
+| Latest block, BNB Smart Chain | 688 | 10,187 | 257 |
+| Latest block, opBNB testnet | 897 | 10,493 | 117 |
 
-Tunnel setup took 12.0 s in that run. In a browser it has taken from 15 to 52 s.
+The slowest calls are mostly the first to a host, which pays for DNS, TCP and TLS through the mixnet. Tunnel setup took 7.4 s in that run. In a browser it has taken from 15 to 52 s.
 
 ## Privacy limits
 
@@ -100,7 +107,7 @@ Tunnel setup took 12.0 s in that run. In a browser it has taken from 15 to 52 s.
 - Opening a transaction in a block explorer leaves the mixnet. The wallet reads the receipt over Nym and shows it, so the link is optional.
 - `connect-src` has to allow `wss:` because gateway names are only known at run time.
 - The audit covers one visit with no signing. It does not decode compressed or encrypted request bodies, and judges "other host" by the last two DNS labels.
-- The tunnel cannot be rebuilt in place. If an exit goes quiet, reload for a new circuit.
+- The tunnel cannot be rebuilt in place. If an exit goes quiet, the wallet stops and offers a reload, which picks a new route.
 - The testnet key is kept in `localStorage`. Never send real funds to it.
 
 ## What is real
@@ -111,8 +118,8 @@ Tunnel setup took 12.0 s in that run. In a browser it has taken from 15 to 52 s.
 | Chain reads | Real: BSC testnet, BSC mainnet (read only), opBNB testnet |
 | Audit results | Real captures, dated in each file |
 | Sending a transaction | The code signs and broadcasts for real, and a public node has answered it over the mixnet with "insufficient funds". No transaction has been confirmed on a public network: the test wallet is unfunded. The four-transaction run was rehearsed on a local fork of BSC testnet |
-| Traffic band and route diagram on the site | Illustrations of Nym's route, not live packet data |
-| "Who learns what" switch on the site | An explanation with example IP addresses; it sends nothing |
+| Wallet, mixnet and server scene | An explanation. It sends nothing. Your address in it is an example, and Nym's is the one recorded in the routing report |
+| "Mix them" demonstration | A picture of one mix node, not live packet data |
 
 ## Run it
 
@@ -144,7 +151,13 @@ Send four testnet transactions over the mixnet: a BNB transfer, a WBNB wrap, a B
 pnpm send
 ```
 
-Regenerate the routing report from a live run, about two minutes:
+Check in Chrome that the built site never contacts an RPC host directly (run `pnpm build` first):
+
+```bash
+pnpm check-site
+```
+
+Regenerate the routing report from a live run, about five minutes:
 
 ```bash
 pnpm report
