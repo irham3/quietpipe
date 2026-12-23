@@ -56,16 +56,18 @@ export function createRpc({ url, send, route = 'mixnet', onFlow, timeoutMs = 60_
     const started = performance.now();
     let ok = false;
     try {
-      const response = await withTimeout(
-        send(url, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ jsonrpc: '2.0', id: ++nextId, method, params }),
-        }),
-        timeoutMs,
-      );
-      if (!response.ok) throw new RpcError(`${host} answered HTTP ${response.status}`, -32603);
-      const reply = (await response.json()) as RpcReply;
+      const init = {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: ++nextId, method, params }),
+      };
+      const exchange = async () => {
+        const response = await send(url, init);
+        if (!response.ok) throw new RpcError(`${host} answered HTTP ${response.status}`, -32603);
+        return (await response.json()) as RpcReply;
+      };
+      // The limit covers the body too: a route can go quiet halfway through a reply.
+      const reply = await withTimeout(exchange(), timeoutMs);
       if (reply.error) throw new RpcError(reply.error.message, reply.error.code, reply.error.data);
       ok = true;
       return reply.result;
