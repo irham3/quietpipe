@@ -38,4 +38,4 @@ Status: **met**, **partly**, or **not yet**.
 | Codebase | Met | [github.com/irham3/quietpipe](https://github.com/irham3/quietpipe) |
 | App site | Met | [quietpipe-lovat.vercel.app](https://quietpipe-lovat.vercel.app) |
 | X post | Not yet | |
-| Video pitch | Not yet | Script in [video-script.md](video-script.md) |
+| Video pitch | Recorded (2:05), not uploaded yet | Script in [video-script.md](video-script.md) |

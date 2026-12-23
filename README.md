@@ -6,7 +6,7 @@ Quietpipe shows which servers learn your IP and wallet address when you use a BN
 
 [![MIT license](https://img.shields.io/badge/license-MIT-0a6656)](LICENSE)
 
-**[Open the app](https://quietpipe-lovat.vercel.app)** · [Routing report](ROUTING-REPORT.md) · [Requirements](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: not recorded yet
+**[Open the app](https://quietpipe-lovat.vercel.app)** · [Routing report](ROUTING-REPORT.md) · [Requirements](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: recorded, not uploaded yet
 
 Built for the Nym track of the BNB Chain Privacy Hackathon.
 
