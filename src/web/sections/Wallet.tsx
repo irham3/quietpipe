@@ -6,6 +6,7 @@ import { broadcast, type Transfer } from '../../core/broadcast';
 import { DEFAULT_NETWORK, type Network, NETWORKS } from '../../core/networks';
 import { createRpc, type RpcArgs, RpcError } from '../../core/rpc';
 import { walletReads } from '../../core/wallet';
+import { LOGOS } from '../logos';
 import { Proof } from './Proof';
 import { logFlow, message, mixSend, openTunnel, useNet } from '../net';
 
@@ -129,6 +130,7 @@ export function Wallet() {
       <div className="desk-grid">
         <section className="board" aria-label="Balances">
           <div className="who">
+            <img src={LOGOS.bnb} alt="BNB Chain" width="32" height="32" />
             <select aria-label="Network" value={network.id} disabled={busy} onChange={(e) => { setNetwork(NETWORKS.find((n) => n.id === e.target.value) ?? DEFAULT_NETWORK); setValues({}); setSent(undefined); }}>
               {NETWORKS.map((n) => <option key={n.id} value={n.id}>{n.name}{n.testnet ? '' : ' (read only)'}</option>)}
             </select>
@@ -143,7 +145,7 @@ export function Wallet() {
             {tunnel.status === 'failed' || quiet
               ? <button type="button" className="send" onClick={() => { location.reload(); }}>Reload and try another route</button>
               : <button type="button" className="send" disabled={busy} onClick={() => void refresh()}>{tunnel.status === 'up' ? 'Read again' : 'Connect and read balances'}</button>}
-            <p role="status" className="status">{quiet ? 'This Nym route stopped answering. Reload to get a new one; nothing went direct' : tunnel.status === 'up' ? `Connected through Nym in ${(tunnel.setupMs / 1000).toFixed(1)} s` : tunnel.status === 'failed' ? `Could not connect: ${tunnel.error}` : line}</p>
+            <p role="status" className="status">{tunnel.status === 'up' && <img src={LOGOS.nym} alt="" width="26" height="26" />}{' '}{quiet ? 'This Nym route stopped answering. Reload to get a new one; nothing went direct' : tunnel.status === 'up' ? `Connected through Nym in ${(tunnel.setupMs / 1000).toFixed(1)} s` : tunnel.status === 'failed' ? `Could not connect: ${tunnel.error}` : line}</p>
           </div>
         </section>
         <section className="form" aria-labelledby="form-title">

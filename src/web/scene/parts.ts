@@ -147,6 +147,23 @@ export function drum(radius: number, length: number, ribs = 14): THREE.Group {
   return group;
 }
 
+/** A logo on a flat face. Unlit, so its colours stay exact; drawn large first, because the files have small natural sizes. */
+export function emblem(src: string, size: number, onReady: () => void): THREE.Mesh {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 512;
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const image = new Image();
+  image.onload = () => {
+    canvas.getContext('2d')?.drawImage(image, 0, 0, 512, 512);
+    map.needsUpdate = true;
+    onReady();
+  };
+  image.src = src;
+  return mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false }), false);
+}
+
 /** Glazed square tiles, each a slightly different firing of the same colour. */
 export function tileTexture(base: string, size: number): THREE.CanvasTexture {
   const cells = 8;

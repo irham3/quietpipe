@@ -84,6 +84,7 @@ export function App() {
       </main>
       <footer>
         <span>Nym track, BNB Chain Privacy Hackathon. Testnet keys only</span>
+        <span className="marks">The BNB Chain and Nym logos belong to their owners, who do not endorse this project</span>
         <a href="https://github.com/irham3/quietpipe" rel="noreferrer"><GithubLogoIcon weight="fill" aria-hidden="true" /> irham3/quietpipe</a>
       </footer>
     </>

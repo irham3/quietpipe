@@ -1,6 +1,7 @@
 import { ArrowsSplitIcon, WarningIcon } from '@phosphor-icons/react';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+import { LOGOS } from '../logos';
 import type { Loaded } from '../useJson';
 import type { Measurement } from '../../audit/measure';
 import { onVisible, REDUCED, useBox } from '../hooks';
@@ -132,8 +133,8 @@ export function Hero({ report }: { report: Loaded<Measurement> }) {
       </div>
       <div className={`tag ${direct ? 'leaks' : ''}`} ref={tag} aria-hidden="true" hidden={!drawn}><small>Sender</small>{past ? exit : YOUR_IP}</div>
       <div className="stand" style={label('wallet')}><h2>Your wallet</h2><p>Your IP address</p><code>{YOUR_IP}</code></div>
-      <div className={`stand ${direct ? 'skipped' : ''}`} style={label('mix')}><h2>Nym mixnet</h2><p>{direct ? 'Skipped' : 'Shuffles your request with other people’s and sends it on from its own address'}</p></div>
-      <div className={`stand ${arrived ? (direct ? 'leaks' : 'safe') : ''}`} style={label('server')} aria-live="polite"><h2>BNB Chain server</h2><p>{!arrived ? 'Sees the IP address' : direct ? 'Sees your IP address' : 'Sees Nym’s IP address'}</p><code>{arrived ? seen : 'waiting'}</code></div>
+      <div className={`stand ${direct ? 'skipped' : ''}`} style={label('mix')}><h2><img src={LOGOS.nym} alt="" width="26" height="26" /> Nym mixnet</h2><p>{direct ? 'Skipped' : 'Shuffles your request with other people’s and sends it on from its own address'}</p></div>
+      <div className={`stand ${arrived ? (direct ? 'leaks' : 'safe') : ''}`} style={label('server')} aria-live="polite"><h2>{!layout?.stacked && <img src={LOGOS.bnb} alt="" width="26" height="26" />} BNB Chain server</h2><p>{!arrived ? 'Sees the IP address' : direct ? 'Sees your IP address' : 'Sees Nym’s IP address'}</p><code>{arrived ? seen : 'waiting'}</code></div>
       <p className="example">Your address is shown as an example. {report.status === 'ready' ? `Nym’s was recorded in our test run on ${new Date(report.data.measuredAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}` : 'So is Nym’s'}</p>
     </section>
   );
