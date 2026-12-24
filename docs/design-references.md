@@ -9,8 +9,8 @@ The site is one idea: a request is a capsule in a pipe, and the label on it says
 | Leather wallet | Your BNB Chain wallet, on your device | It does not move. Requests start here |
 | Capsule | One JSON-RPC request | It travels from the wallet to the server |
 | "Sender" label on the capsule | The source IP address the next party sees | It changes when the capsule leaves the mixnet |
-| Three ribbed drums on one stand | The Nym mixnet, one drum for each of its three mix nodes | A drum turns when the request passes through it |
-| Rack server | The RPC server that answers for BNB Chain | Its lamps turn teal when it saw Nym's address and red when it saw yours |
+| Three ribbed drums on one stand, under a Nym sign | The Nym mixnet, one drum for each of its three mix nodes | A drum turns when the request passes through it |
+| Rack server with the BNB Chain logo on its plate | The RPC server that answers for BNB Chain | Its lamps turn teal when it saw Nym's address and red when it saw yours |
 | Pipe through the drums | The route with Quietpipe | Only drawn while "With Quietpipe" is chosen |
 | Pipe over the drums | A direct connection | Only drawn while "Without Quietpipe" is chosen |
 | Cream capsules in "How it works" | Other people's requests | They leave in another order than they came |

@@ -6,6 +6,10 @@ Track: Nym, BNB Chain Privacy Hackathon. Rules as published on the [hackathon pa
 
 Status: **met**, **partly**, or **not yet**.
 
+Built on BNB Chain, uses Nym:
+
+<a href="https://www.bnbchain.org"><picture><source media="(prefers-color-scheme: dark)" srcset="../public/brand/partners/bnb-chain-logo.svg"><img src="../public/brand/partners/bnb-chain-logo-black.svg" alt="BNB Chain" height="28"></picture></a> &nbsp;&nbsp;&nbsp; <a href="https://nym.com"><img src="../public/brand/partners/nym-icon-green.svg" alt="" height="28" align="top"> Nym mixnet</a>
+
 ## Required routing report
 
 | Requirement | Status | Where |

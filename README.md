@@ -10,6 +10,10 @@ Quietpipe shows which servers learn your IP and wallet address when you use a BN
 
 Built for the Nym track of the BNB Chain Privacy Hackathon.
 
+Built with:
+
+<a href="https://www.bnbchain.org"><picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/partners/bnb-chain-logo.svg"><img src="public/brand/partners/bnb-chain-logo-black.svg" alt="BNB Chain" height="28"></picture></a> &nbsp;&nbsp;&nbsp; <a href="https://nym.com"><img src="public/brand/partners/nym-icon-green.svg" alt="" height="28" align="top"> Nym mixnet</a>
+
 | Judged on | Evidence | State |
 |---|---|---|
 | Network-flow coverage | [Every flow and its route](ROUTING-REPORT.md#1-outbound-flows), and [a run of the site in Chrome](public/site-check.json) with no direct RPC connection | Met |
@@ -221,3 +225,5 @@ brand       logo mark, colour and one-colour
 ## License
 
 [MIT](LICENSE)
+
+The BNB Chain and Nym logos belong to their owners, who do not endorse this project. [Sources and rules](public/brand/partners/SOURCES.md)
