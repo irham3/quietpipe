@@ -6,6 +6,7 @@ import type { Measurement } from '../../audit/measure';
 import { median } from '../../audit/render';
 import { CLEARNET_EXCEPTIONS } from '../../core/routes';
 import { REDUCED } from '../hooks';
+import { LOGOS } from '../logos';
 import type { Loaded } from '../useJson';
 
 const ms = (value: number) => `${Math.round(value).toLocaleString('en-US')} ms`;
@@ -63,7 +64,7 @@ function Race({ data }: { data: Measurement }) {
       </div>
       <div className="lanes" ref={root}>
         <div className="lane"><p><b>{ms(shown.direct)}</b> Direct, showing your IP</p><div className="glass-tube"><span className="runner direct" /></div></div>
-        <div className="lane"><p><b>{ms(shown.nym)}</b> Through Nym</p><div className="glass-tube"><span className="runner nym" /></div></div>
+        <div className="lane"><p><b>{ms(shown.nym)}</b> <img src={LOGOS.nym} alt="" width="24" height="24" /> Through Nym</p><div className="glass-tube"><span className="runner nym" /></div></div>
       </div>
       <p className="source">
         Median of {data.flows[0]?.mixnetMs.length ?? 0} calls each, measured {day(data.measuredAt)}. The slowest single call through Nym took {(Math.max(...data.flows.flatMap((f) => f.mixnetMs)) / 1000).toFixed(1)} s. Opening the tunnel took {(data.setupMs / 1000).toFixed(1)} s, once per visit; in a browser we have seen up to 52 s.{' '}

@@ -2,7 +2,8 @@ import gsap from 'gsap';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { follow, type Layout, type Point, SIZE, type Spot } from './layout';
-import { addLight, brass, capsule, collar, COLORS, copper, cream, createStage, drum, enamel, glass, leak, mesh, paint, teal, wall, wood } from './parts';
+import { LOGOS } from '../logos';
+import { addLight, brass, capsule, collar, COLORS, copper, cream, createStage, drum, emblem, enamel, glass, leak, mesh, paint, teal, wall, wood } from './parts';
 
 export type Path = 'direct' | 'nym';
 
@@ -46,15 +47,17 @@ export function wallet(w: number): THREE.Group {
 
 interface Server { group: THREE.Group; lamp: THREE.MeshStandardMaterial }
 
-/** A rack server: four units with vents, drive bays and lamps. */
-export function server(w: number): Server {
+/** A rack server: two units with vents, drive bays and lamps, and a dark plate with the BNB Chain logo between them. */
+export function server(w: number, onLogo: () => void): Server {
   const h = (w * SIZE.server.h) / SIZE.server.w;
   const group = new THREE.Group();
   const lamp = new THREE.MeshStandardMaterial({ color: '#8a8580', emissive: '#000000', roughness: 0.3 });
   const add = (part: THREE.Mesh, x: number, y: number, z: number) => { part.position.set(x, y, z); group.add(part); };
   add(box(w, h * 0.96, w * 0.5, w * 0.04, steel), 0, h * 0.02, 0);
   for (const x of [-0.36, 0.36]) add(box(w * 0.14, h * 0.05, w * 0.4, w * 0.01, slot), x * w, -h * 0.475, 0);
-  for (let unit = 0; unit < 4; unit++) {
+  add(box(w * 0.88, h * 0.428, w * 0.05, w * 0.018, slot), 0, h * 0.0205, w * 0.25);
+  add(emblem(LOGOS.bnb, h * 0.32, onLogo), 0, h * 0.0205, w * 0.29);
+  for (const unit of [0, 3]) {
     const y = h * (0.37 - unit * 0.233);
     add(box(w * 0.88, h * 0.195, w * 0.05, w * 0.018, panel), 0, y, w * 0.25);
     for (let i = 0; i < 7; i++) add(box(w * 0.026, h * 0.115, w * 0.02, w * 0.008, slot), w * (-0.36 + i * 0.052), y, w * 0.275);
@@ -87,6 +90,9 @@ export function createRoom(canvas: HTMLCanvasElement, l: Layout, still: boolean,
   addLight(scene, l.width, l.height);
   const place = (p: Point, z = 0) => new THREE.Vector3(p.x - l.width / 2, l.height / 2 - p.y, z);
   const depth = 60 * s;
+  let live = true;
+  /** The ticker draws a moving scene; a still one needs a new frame when a logo arrives. */
+  const redraw = () => { if (live && still) stage.render(); };
 
   const tiles = wall(l.width, l.height, COLORS.wall, l.stacked ? 46 : 84 * Math.max(s, 0.6));
   tiles.position.z = -depth * 1.4;
@@ -117,7 +123,7 @@ export function createRoom(canvas: HTMLCanvasElement, l: Layout, still: boolean,
   purse.position.copy(place(l.wallet, depth * 0.3));
   purse.rotation.y = 0.2;
   scene.add(purse);
-  const rack = server(SIZE.server.w * s);
+  const rack = server(SIZE.server.w * s, redraw);
   rack.group.position.copy(place(l.server, 0));
   rack.group.rotation.y = -0.26;
   scene.add(rack.group);
@@ -143,6 +149,12 @@ export function createRoom(canvas: HTMLCanvasElement, l: Layout, still: boolean,
     const stand = box(310 * s, 34 * s, 120 * s, 6 * s, enamel);
     stand.position.copy(place({ x: l.mix.x, y: l.deskTop - 17 * s }, 0));
     scene.add(stand);
+    // The mixnet's sign stands behind the middle drum. A phone has no room for it, so there the logo is in the label only.
+    const sign = emblem(LOGOS.nym, 62 * s, redraw);
+    sign.position.copy(place({ x: l.mix.x, y: l.mix.y - 112 * s }, 0));
+    const post = mesh(new THREE.CylinderGeometry(5 * s, 5 * s, 60 * s, 16), brass);
+    post.position.copy(place({ x: l.mix.x, y: l.mix.y - 80 * s }, -8 * s));
+    scene.add(sign, post);
   }
 
   // How far along the straight pipe the machine starts and ends, and where a request comes to rest.
@@ -227,6 +239,7 @@ export function createRoom(canvas: HTMLCanvasElement, l: Layout, still: boolean,
     },
     pointer(x, y) { aim.x = x; aim.y = y; },
     dispose() {
+      live = false;
       gsap.ticker.remove(tick);
       run?.kill();
       stage.dispose();
