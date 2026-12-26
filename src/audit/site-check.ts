@@ -12,14 +12,14 @@ const RPC_HOSTS = NETWORKS.map((n) => new URL(n.rpcUrl).host);
 const CONTROL_HOST = 'validator.nymtech.net';
 /** Reads the balances. A route can go quiet; the page then offers a reload, so take it as a visitor would. */
 async function connect(page: Page, url: string): Promise<void> {
-  const again = page.getByRole('button', { name: 'Read again' }).and(page.locator(':enabled'));
+  const again = page.getByRole('button', { name: 'Look up' }).and(page.locator(':enabled'));
   await page.goto(url);
   for (let attempt = 1; attempt <= 3; attempt++) {
-    await page.getByRole('button', { name: 'Connect and read balances' }).click();
-    const failed = page.getByRole('button', { name: 'Reload and try another route' });
+    await page.getByRole('button', { name: 'Look up' }).click();
+    const failed = page.getByRole('button', { name: 'Reload for a new route' });
     await again.or(failed).waitFor({ timeout: 240_000 });
     if (await again.isVisible()) return;
-    console.error(`route ${attempt} failed: ${await page.locator('.go .status').innerText()}`);
+    console.error(`route ${attempt} failed: ${await page.locator('.state').innerText()}`);
     await failed.click();
     await page.waitForLoadState();
   }
@@ -45,7 +45,10 @@ try {
   await connect(page, siteUrl);
   await page.getByRole('button', { name: 'Send through Nym' }).click();
   await page.getByRole('button', { name: 'Send through Nym' }).and(page.locator(':enabled')).waitFor({ timeout: 240_000 });
-  const payment = await page.locator('.sent').innerText();
+  // The old line fades out first, so wait for one that reports an outcome.
+  const outcome = page.locator('.sent').filter({ hasNotText: /^(Connecting|Signed here)/ });
+  await outcome.waitFor();
+  const payment = await outcome.innerText();
   const viaNym = Number(await page.locator('.count b').first().innerText());
   // Blocked attempts come last: they name the RPC host, and must still not reach the network log.
   await page.getByRole('button', { name: 'Try to skip Nym' }).click();

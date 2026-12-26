@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-26T09:17:05.172Z",
+  "address": "0x9bAdC8FC08cb7108E66Eb5758d09f207915eC0b0",
+  "ip": "51.195.150.182",
+  "exchanges": [
+    {
+      "label": "Latest block",
+      "request": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_blockNumber\",\"params\":[]}",
+      "sentAt": 0,
+      "response": "{\"jsonrpc\":\"2.0\",\"result\":\"0x8fb8529\",\"id\":1}\n",
+      "gotAt": 16120,
+      "value": "150,701,353"
+    },
+    {
+      "label": "BNB balance",
+      "request": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getBalance\",\"params\":[\"0x9bAdC8FC08cb7108E66Eb5758d09f207915eC0b0\",\"latest\"]}",
+      "sentAt": 16125,
+      "response": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x70581d3d75800\"}\n",
+      "gotAt": 17080,
+      "value": "0.001976 BNB"
+    },
+    {
+      "label": "Nonce",
+      "request": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getTransactionCount\",\"params\":[\"0x9bAdC8FC08cb7108E66Eb5758d09f207915eC0b0\",\"pending\"]}",
+      "sentAt": 17085,
+      "response": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x5\"}\n",
+      "gotAt": 19742,
+      "value": "5"
+    },
+    {
+      "label": "Gas price",
+      "request": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_gasPrice\",\"params\":[]}",
+      "sentAt": 19745,
+      "response": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x5f5e100\"}",
+      "gotAt": 22055,
+      "value": "0.1 gwei"
+    },
+    {
+      "label": "WBNB balance (BEP-20)",
+      "request": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"to\":\"0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd\",\"data\":\"0x70a082310000000000000000000000009badc8fc08cb7108e66eb5758d09f207915ec0b0\"},\"latest\"]}",
+      "sentAt": 22058,
+      "response": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000000000000000000000000000000009184e72a000\"}\n",
+      "gotAt": 22946,
+      "value": "0.00001 WBNB"
+    }
+  ]
+}

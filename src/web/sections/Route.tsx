@@ -1,111 +1,52 @@
+import { useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useEffect, useRef, useState } from 'react';
-import { animateOnScreen, REDUCED } from '../hooks';
-import { LOGOS, MARK } from '../logos';
-import type { RouteScene } from '../scene/route-scene';
+import gsap from 'gsap';
+import { REDUCED } from '../hooks';
+import { LOGOS } from '../logos';
+import { PLATE_WIDTH, ROUTE } from '../scene/rig';
 
 const STEPS = [
-  { name: 'Quietpipe', ip: 'Knows it', request: 'Knows it', text: 'Quietpipe seals the request on your device. The direct way out is capped, so nothing can skip the tube' },
-  { name: 'Entry gateway', logo: LOGOS.nym, ip: 'Sees it', request: 'Sealed', text: 'Nym’s first relay sees your IP, but not what you are asking or who for' },
-  { name: 'Mix nodes', logo: LOGOS.nym, ip: 'Hidden', request: 'Sealed', text: 'Three relays hold your request, shuffle it with other people’s and pass it on in a different order' },
-  { name: 'Exit', logo: LOGOS.nym, ip: 'Hidden', request: 'Destination', text: 'Nym’s last relay delivers the request from its own address. It can’t tell who sent it' },
-  { name: 'BNB Chain server', logo: LOGOS.bnb, ip: 'Sees Nym’s', request: 'Reads it', text: 'The server answers as usual. If any part of this route fails, Quietpipe stops and never goes direct' },
+  { name: 'Quietpipe', ip: 'Knows it', request: 'Knows it', text: 'Quietpipe seals the request on your device. Its direct way out is capped, so nothing can skip the tube.' },
+  { name: 'Entry gateway', logo: LOGOS.nym, ip: 'Sees it', request: 'Sealed', text: 'Nym’s first relay sees your IP, but not what you are asking or who for.' },
+  { name: 'Mix nodes', logo: LOGOS.nym, ip: 'Hidden', request: 'Sealed', text: 'Three relays hold your request, shuffle it with other people’s and pass it on in a different order.' },
+  { name: 'Exit', logo: LOGOS.nym, ip: 'Hidden', request: 'Destination', text: 'Nym’s last relay delivers the request from its own address. It can’t tell who sent it.' },
+  { name: 'BNB Chain server', logo: LOGOS.bnb, ip: 'Sees Nym’s', request: 'Reads it', text: 'The server answers as usual. If any part of this route fails, Quietpipe stops and never goes direct.' },
 ] as const;
-const LAST = STEPS.length - 1;
-
-/** Each step holds for a moment, so that its text can be read. */
-function hold(value: number): number {
-  const step = Math.min(Math.floor(value), LAST - 1);
-  return step + Math.min(Math.max((value - step - 0.22) / 0.56, 0), 1);
-}
-
-/** The capped outlet on the station, which carries a label. */
-const OUTLET = { x: -70, y: 232 };
+/** Where the capsule waits for each step, counted in stations from the middle one. */
+const WAITS = [-2, -1.5, -0.5, 0.5, 1.5] as const;
+const PITCH = 225.6;
 
 export function Route() {
-  const pinned = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const ride = useRef<HTMLDivElement>(null);
-  const cap = useRef<HTMLDivElement>(null);
-  const progress = useRef(0);
-  const trigger = useRef<ReturnType<typeof ScrollTrigger.create>>(undefined);
-  const [step, setStep] = useState(0);
-  const [drawable, setDrawable] = useState(true);
+  const capsule = useRef<HTMLImageElement>(null);
+  const [step, setStep] = useState(1);
 
   useGSAP(() => {
-    trigger.current = ScrollTrigger.create({
-      trigger: pinned.current,
-      start: 'top top',
-      end: '+=2600',
-      pin: true,
-      onUpdate: (self) => {
-        const at = hold(self.progress * LAST);
-        progress.current = REDUCED ? Math.round(at) : at;
-        setStep(Math.round(at));
-      },
-    });
-  }, { scope: pinned });
-
-  useEffect(() => {
-    const surface = canvas.current;
-    const box = ride.current;
-    let stop: (() => void) | undefined;
-    let live = true;
-
-    const start = (scene: RouteScene, node: HTMLElement) => {
-      let shown = progress.current;
-      const unwatch = animateOnScreen(node, {
-        resize: () => { scene.resize(node.clientWidth, node.clientHeight); },
-        draw: (now, seconds) => {
-          // Eases towards the scroll position, so wheel steps do not show.
-          shown += (progress.current - shown) * (REDUCED ? 1 : 1 - Math.exp(-seconds * 9));
-          scene.draw(shown, REDUCED ? 0 : now / 1000);
-          if (!cap.current) return;
-          const { x, y } = scene.project(OUTLET.x, OUTLET.y, node.clientWidth);
-          cap.current.style.transform = `translate(${x + 70}px, ${y - 14}px)`;
-          cap.current.style.opacity = String(Math.max(0, 1 - shown * 2.5));
-        },
-      });
-      return () => {
-        unwatch();
-        scene.dispose();
-      };
-    };
-
-    void import('../scene/route-scene').then(({ createRouteScene }) => {
-      if (live && surface && box) stop = start(createRouteScene(surface, { mark: MARK, server: LOGOS.bnb }), box);
-    }).catch(() => { if (live) setDrawable(false); });
-    return () => {
-      live = false;
-      stop?.();
-    };
-  }, []);
-
-  const go = (to: number) => {
-    const pin = trigger.current;
-    if (pin) window.scrollTo({ top: pin.start + ((pin.end - pin.start) * to) / LAST, behavior: REDUCED ? 'auto' : 'smooth' });
-  };
+    gsap.to(capsule.current, { x: (WAITS[step] ?? 0) * PITCH, duration: REDUCED ? 0 : 1.1, ease: 'power2.inOut' });
+  }, { dependencies: [step] });
 
   return (
-    <section id="route" aria-labelledby="route-title">
-      <div className="route" ref={pinned}>
-        <div className="wrap top">
-          <h2 id="route-title">No one on the way knows both who and what</h2>
-          <p key={step} className="step-text">{STEPS[step]?.text}</p>
-        </div>
-        <div className={`ride ${drawable ? '' : 'flat'}`} ref={ride} aria-hidden="true">
-          <canvas ref={canvas} />
-          <div className="capped" ref={cap}>Direct way out, capped</div>
-        </div>
-        <div className="wrap stops">
-          {STEPS.map((s, i) => (
-            <button type="button" key={s.name} aria-current={i === step ? 'step' : undefined} onClick={() => { go(i); }}>
-              <b>{'logo' in s && <img src={s.logo} alt="" width="18" height="18" />}{s.name}</b>
-              <span><em>Your IP</em>{s.ip}</span>
-              <span><em>Request</em>{s.request}</span>
-            </button>
-          ))}
+    <section id="route" className="route" aria-labelledby="route-title">
+      <div className="wrap top">
+        <h2 id="route-title">No one on the way knows both who and what</h2>
+        <p key={step} className="step-text" role="status">{STEPS[step]?.text}</p>
+      </div>
+      <div className="strip">
+        <div className="wrap">
+          <div className="ride" aria-hidden="true">
+            <img className="photo" src="./scene/route.webp" alt="" width={PLATE_WIDTH} height={ROUTE.height} loading="lazy" />
+            <img ref={capsule} className="own" src="./scene/route-capsule.webp" alt="" width={ROUTE.capsuleWidth} height={ROUTE.height} loading="lazy" />
+            <img className="photo" src="./scene/route-front.webp" alt="" width={PLATE_WIDTH} height={ROUTE.height} loading="lazy" />
+            <span className="capped">Direct way out, capped</span>
+          </div>
+          <div className="stops">
+            {STEPS.map((s, i) => (
+              <button type="button" key={s.name} aria-pressed={i === step} onClick={() => { setStep(i); }}>
+                <b>{'logo' in s && <img src={s.logo} alt="" width="18" height="18" />}{s.name}</b>
+                <span><em>Your IP</em>{s.ip}</span>
+                <span><em>Request</em>{s.request}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </section>

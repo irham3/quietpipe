@@ -44,7 +44,7 @@ export function Servers() {
     <section className="servers wrap" id="servers" aria-labelledby="servers-title">
       <div className="lead">
         <h2 id="servers-title">Opening one app tells <NumberFlow value={visit.hosts.length} /> other servers your IP</h2>
-        <p>{outcome(visit)}. Quietpipe can run this check on any app</p>
+        <p>{outcome(visit)}. Quietpipe can run this check on any app.</p>
       </div>
       <div className="bench">
         <div className="apps" role="group" aria-label="App to inspect">
@@ -69,7 +69,7 @@ export function Servers() {
         <div className="key">
           <span><i className="hole" />Got your IP</span>
           <span><i className="plug" />Got your IP and wallet address</span>
-          <span className="when">Captured {visit.day} with an empty test wallet. Some of these servers belong to the app’s own company</span>
+          <span className="when">Captured {visit.day} with an empty test wallet. Some servers belong to the app’s own company.</span>
         </div>
       </div>
     </section>

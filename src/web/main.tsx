@@ -2,6 +2,7 @@ import '@fontsource-variable/instrument-sans';
 import '@fontsource/commit-mono/latin-400.css';
 import 'lenis/dist/lenis.css';
 import './styles.css';
+import './tube.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
