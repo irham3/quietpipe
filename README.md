@@ -25,7 +25,7 @@ Built with:
 
 Opening a dApp sends requests to many servers, and each one sees your IP address. Some also receive your wallet address, which ties an onchain history to a network location. On 20 December 2026, one visit to PancakeSwap with an empty test wallet reached 25 other hosts, and 4 of them received the address: 3 run by PancakeSwap itself and 1 by Sentry, an error tracker. Nine BNB apps were audited on 20 and 23 December 2026. Seven of them read the test wallet, and in each of those seven visits at least one host on another domain received the address. The captures are in [public/audits](public/audits), and [ROUTING-REPORT.md §5](ROUTING-REPORT.md#5-what-bnb-dapps-send-today) lists the hosts.
 
-![The first screen of Quietpipe: wallet, Nym mixnet and server, with the IP address the server sees](docs/desktop.png)
+![One visit to PancakeSwap shows your IP address to 25 other servers, and 4 of them also got the wallet address](docs/servers.png)
 
 ## Try it
 
