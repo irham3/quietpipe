@@ -38,6 +38,16 @@ for plate in ('nym', 'direct', 'route'):
 for kind in ('nym', 'direct'):
     cut(f'capsule-{kind}', 'bare', f'capsule-{kind}')
 cut('route-capsule', 'route-bare', 'route-capsule')
+for kind in ('empty', 'plug'):
+    cut(f'jack-{kind}', 'jack-bare', f'jack-{kind}')
+
+# The timing lanes reuse a clear stretch of the tube and the two capsules.
+tube = load('direct').convert('RGB')
+unit = tube.width / 2600
+save(tube.crop([round(v * unit) for v in (520, 178, 860, 262)]), 'lane')
+for kind in ('nym', 'direct'):
+    small = Image.open(f'{out}/capsule-{kind}.webp').crop([round(v * unit) for v in (112, 178, 248, 262)])
+    save(small.resize((small.width // 2, small.height // 2), Image.LANCZOS), f'lane-{kind}', 90)
 for path in sorted(glob.glob(f'{src}/turn-*.png')):
     save(Image.open(path).convert('RGB'), 'turn/' + os.path.basename(path)[5:7], 78)
 

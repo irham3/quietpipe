@@ -36,7 +36,7 @@ function show(label: string, value: unknown, network: Network): string {
   return label === 'BNB balance' ? `${amount(number, 18)} BNB` : `${amount(number, network.token.decimals)} ${network.token.symbol}`;
 }
 
-async function sourceIp(send: typeof mixSend): Promise<string> {
+export async function sourceIp(send: typeof mixSend): Promise<string> {
   const ip = (await (await send(ECHO_URL)).text()).trim();
   if (!/^[0-9a-f.:]{3,45}$/i.test(ip)) throw new Error('the test server did not answer with an IP address');
   return ip;

@@ -8,7 +8,7 @@
   background: var(--wall);
 }
 .hero {
-  --s: 1;
+  --s: 0.88;
   --pad: clamp(18px, 4.4vh, 38px);
   padding: var(--pad) 0 36px;
 }
@@ -90,7 +90,7 @@
   gap: 10px;
 }
 .ends .mid {
-  right: calc(44% + 190px);
+  right: calc(44% + 172px);
 }
 .ends p:last-child {
   right: 0;
@@ -227,8 +227,7 @@
   text-align: right;
 }
 .state a,
-.state button,
-.form a {
+.state button {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: #98a3a9;
@@ -241,7 +240,7 @@
   gap: 16px;
   align-items: center;
   width: calc(100% - 20px);
-  min-height: 36px;
+  min-height: 35px;
   margin: 0 10px;
   padding: 0 14px;
   border-radius: 8px;
@@ -256,6 +255,9 @@ button.row:hover,
   min-height: 30px;
   color: var(--mid);
   font-size: 14px;
+}
+.row.head span:nth-child(n) {
+  color: var(--mid);
 }
 .row b {
   font-weight: 550;
@@ -407,12 +409,6 @@ button.row:hover,
   color: #424c52;
 }
 
-.desk-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  align-items: start;
-}
 
 .hero {
   --mixer: 67px;
@@ -420,12 +416,14 @@ button.row:hover,
   --drop: 12px;
 }
 .intro {
-  margin-bottom: 24px;
+  margin-bottom: 40px;
 }
 @media (min-width: 2300px) {
-  .hero,
-  .route {
+  .hero {
     --s: 1.15;
+  }
+  .intro {
+    margin-bottom: 64px;
   }
 }
 @media (max-width: 1159px) {
@@ -468,13 +466,16 @@ button.row:hover,
 }
 @media (max-height: 760px) and (min-width: 1160px) {
   .hero {
-    --pad: 20px;
+    --pad: 18px;
   }
   .hero h1 {
     font-size: 66px;
   }
+  .rows {
+    min-height: 155px;
+  }
   .row {
-    min-height: 34px;
+    min-height: 31px;
   }
 }
 @media (max-height: 560px) and (min-width: 640px) {
@@ -582,9 +583,6 @@ button.row:hover,
   .read dl {
     grid-template-columns: minmax(0, 1fr);
     padding: 6px 16px 14px;
-  }
-  .desk-pair {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (prefers-reduced-motion: reduce) {

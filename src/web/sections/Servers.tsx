@@ -26,7 +26,7 @@ function Jack({ host, picked, delay, onPick }: { host: HostReport; picked: boole
       animate={{ opacity: 1, scale: 1, transition: { delay } }}
       exit={{ opacity: 0, transition: { duration: 0.1 } }}
     >
-      <i><u /></i>
+      <img src={`./scene/jack-${host.gotAddress ? 'plug' : 'empty'}.webp`} alt="" width="92" height="92" loading="lazy" />
       <span>{labels.at(-2) ?? host.host}</span>
       <small>{labels.length > 2 ? labels[0] : 'main site'}</small>
     </motion.button>
@@ -44,7 +44,7 @@ export function Servers() {
     <section className="servers wrap" id="servers" aria-labelledby="servers-title">
       <div className="lead">
         <h2 id="servers-title">Opening one app tells <NumberFlow value={visit.hosts.length} /> other servers your IP</h2>
-        <p>{outcome(visit)}. Quietpipe can run this check on any app.</p>
+        <p>{outcome(visit)}.</p>
       </div>
       <div className="bench">
         <div className="apps" role="group" aria-label="App to inspect">
@@ -61,14 +61,14 @@ export function Servers() {
               {visit.hosts.map((h, i) => <Jack key={`${visit.app} ${h.host}`} host={h} picked={h === host} delay={i * 0.012} onPick={() => { setPicked(h.host); }} />)}
             </AnimatePresence>
           </div>
-          <div className="plate">
+          <div className="host">
             <div><code>{host.host}</code><p>{KINDS[host.category]}, {host.requests} {host.requests === 1 ? 'request' : 'requests'} in one visit</p></div>
-            <p className="gets">Got your IP{host.gotAddress && <b>and your wallet address</b>}</p>
+            <p className="gets">Got your IP {host.gotAddress && <b>and your wallet address</b>}</p>
           </div>
         </div>
         <div className="key">
-          <span><i className="hole" />Got your IP</span>
-          <span><i className="plug" />Got your IP and wallet address</span>
+          <span><img src="./scene/jack-empty.webp" alt="" width="52" height="52" />Got your IP</span>
+          <span><img src="./scene/jack-plug.webp" alt="" width="52" height="52" />Got your IP and wallet address</span>
           <span className="when">Captured {visit.day} with an empty test wallet. Some servers belong to the app’s own company.</span>
         </div>
       </div>

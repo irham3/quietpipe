@@ -1,105 +1,99 @@
-import { ArrowUpRightIcon, CheckIcon, CopyIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
-import { DEFAULT_NETWORK } from '../../core/networks';
-import { TRANSACTIONS } from '../data';
-import { LOGOS } from '../logos';
-import { Guard } from './Guard';
+import { type ReactNode, useState } from 'react';
+import { DEFAULT_NETWORK, NETWORKS, type Network } from '../../core/networks';
+import { message } from '../net';
+import { Choice } from './Choice';
+import { Copy } from './Copy';
 
-const TOOLS = [
-  {
-    tab: 'Check an app',
-    command: 'pnpm leaks https://venus.io',
-    prompt: '$ ',
-    output: ['18 hosts see this machine’s IP,', '16 of them on other domains.', 'Hosts that also got the address: 5.'],
-    text: 'Opens the app in Chrome with an empty wallet and lists every server it contacts',
-  },
-  {
-    tab: 'Foundry or another wallet',
-    command: 'pnpm proxy bsc',
-    prompt: '$ ',
-    output: ['BNB Smart Chain through Nym at http://127.0.0.1:8545', '$ cast chain-id --rpc-url http://127.0.0.1:8545', '56'],
-    text: 'Gives any tool an RPC address whose only way out is Nym. Checked with cast and curl, not yet inside a wallet extension',
-  },
-  {
-    tab: 'Your own code',
-    command: 'const request = createRpc({ url, send: mixFetch })',
-    prompt: '',
-    output: ['const client = createPublicClient({', '  chain: bscTestnet,', '  transport: custom({ request }, { retryCount: 0 }),', '})'],
-    text: 'Works with viem. If Nym is down the call fails, with no direct fallback',
-  },
-] as const;
+const INSTALL = 'curl -fsSL https://github.com/irham3/quietpipe/releases/latest/download/install.sh | sh';
+const CODE = `import { mixFetch, setupMixTunnel } from '@nymproject/mix-fetch';
+import { createPublicClient, http } from 'viem';
+import { bsc } from 'viem/chains';
 
-function Copy({ text }: { text: string }) {
-  const [state, setState] = useState<'Copy' | 'Copied' | 'Select it'>('Copy');
-  const show = (next: typeof state) => {
-    setState(next);
-    window.setTimeout(() => { setState('Copy'); }, 1600);
-  };
-  const copy = () => { void navigator.clipboard.writeText(text).then(() => { show('Copied'); }, () => { show('Select it'); }); };
+await setupMixTunnel();
+const client = createPublicClient({
+  chain: bsc,
+  transport: http('https://bsc-rpc.publicnode.com', {
+    fetchFn: mixFetch,
+    retryCount: 0,
+    timeout: 60_000,
+  }),
+});`;
+const PROXY = 'http://127.0.0.1:8545';
+const CHAINS = NETWORKS.map(({ id, name }) => ({ value: id, text: name }));
+
+type Provider = { request: (args: { method: string; params: unknown[] }) => Promise<unknown> };
+
+/** Asks the visitor's wallet to add the local proxy as a network. */
+async function addNetwork({ chainId, name, explorer, testnet }: Network): Promise<string> {
+  const wallet = (window as Window & { ethereum?: Provider }).ethereum;
+  if (!wallet) return 'No wallet found in this browser. Copy the URL into your wallet’s network settings instead.';
+  const nativeCurrency = testnet ? { name: 'Test BNB', symbol: 'tBNB', decimals: 18 } : { name: 'BNB', symbol: 'BNB', decimals: 18 };
+  try {
+    await wallet.request({
+      method: 'wallet_addEthereumChain',
+      params: [{ chainId: `0x${chainId.toString(16)}`, chainName: `${name} through Nym`, nativeCurrency, rpcUrls: [PROXY], blockExplorerUrls: [explorer] }],
+    });
+    return `Your wallet accepted ${name}. Check in its network settings that it uses ${PROXY}.`;
+  } catch (error) {
+    return `The wallet said no: ${message(error).replace(/\.$/, '')}. Is the proxy running?`;
+  }
+}
+
+function Command({ text }: { text: string }) {
+  return <div className="cmd"><code>{text}</code><Copy text={text} /></div>;
+}
+
+function Step({ title, note, children }: { title: string; note: string; children: ReactNode }) {
+  return <div className="step"><div><h3>{title}</h3><p>{note}</p></div><div>{children}</div></div>;
+}
+
+function OwnWallet() {
+  const [chain, setChain] = useState(DEFAULT_NETWORK.id);
+  const [result, setResult] = useState<string>();
+  const network = NETWORKS.find(({ id }) => id === chain) ?? DEFAULT_NETWORK;
   return (
-    <button type="button" className="copy" onClick={copy}>
-      {state === 'Copied' ? <CheckIcon weight="bold" aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}<span aria-live="polite">{state}</span>
-    </button>
+    <>
+      <Step title="Install it" note="macOS and Linux. No Node.js needed, and the download is checked against its checksum."><Command text={INSTALL} /></Step>
+      <Step title="Start it" note="Leave the window open while you use your wallet."><Command text={`quietpipe proxy ${chain}`} /></Step>
+      <Step title="Add it to your wallet" note="Tried with Foundry and curl, not yet inside a wallet extension.">
+        <div className="add">
+          <Choice name="Network" className="chain" value={chain} options={CHAINS} onChoose={setChain} />
+          <button type="button" className="solid" onClick={() => void addNetwork(network).then(setResult)}>Add to my wallet</button>
+          <Copy text={PROXY} label={PROXY.slice(7)} />
+        </div>
+        {result && <p role="status">{result}</p>}
+      </Step>
+    </>
   );
 }
 
-function Terminal() {
-  const [picked, setPicked] = useState<string>(TOOLS[0].tab);
-  const { tab, command, prompt, output, text } = TOOLS.find((tool) => tool.tab === picked) ?? TOOLS[0];
-  return (
-    <div className="term">
-      <div role="group" aria-label="Ways to use Quietpipe">
-        {TOOLS.map((tool) => (
-          <button type="button" key={tool.tab} aria-pressed={tool.tab === tab} onClick={() => { setPicked(tool.tab); }}>
-            {tool.tab}{tool.tab === tab && <motion.i layoutId="tool" />}
-          </button>
-        ))}
-      </div>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div className="body" key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
-          <div className="cmd"><code>{prompt}{command}</code><Copy text={prompt ? command : [command, ...output].join('\n')} /></div>
-          <pre>{output.join('\n')}</pre>
-          <p>{text}</p>
-        </motion.div>
-      </AnimatePresence>
-    </div>
-  );
-}
-
-function Transactions() {
-  const [open, setOpen] = useState<string | undefined>(TRANSACTIONS[3].hash);
-  return (
-    <div className="txs">
-      <div>
-        <h3>Four transactions confirmed through Nym</h3>
-        <p><img src={LOGOS.bnb} alt="" width="20" height="20" />BSC testnet, 26 December 2026</p>
-      </div>
-      <ol>
-        {TRANSACTIONS.map(({ name, block, hash }) => (
-          <li key={hash}>
-            <button type="button" aria-expanded={open === hash} onClick={() => { setOpen(open === hash ? undefined : hash); }}>
-              <CheckIcon weight="bold" aria-hidden="true" /><b>{name}</b><code>block {block}</code>
-            </button>
-            <AnimatePresence initial={false}>
-              {open === hash && (
-                <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.26 }}>
-                  <a href={`${DEFAULT_NETWORK.explorer}/tx/${hash}`} target="_blank" rel="noreferrer"><code>{hash}</code><ArrowUpRightIcon weight="bold" aria-label="opens the explorer" /></a>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
+const TABS = ['Your wallet or Foundry', 'Your own code', 'Check any app'] as const;
 
 export function Tools() {
+  const [tab, setTab] = useState<(typeof TABS)[number]>(TABS[0]);
   return (
-    <section className="tools wrap" id="tools" aria-labelledby="tools-title">
-      <h2 id="tools-title">Use it from your terminal or your own code</h2>
-      <div className="grid"><Terminal /><Guard /><Transactions /></div>
+    <section className="tools" id="tools" aria-labelledby="tools-title">
+      <div className="wrap">
+        <h2 id="tools-title">Put your own wallet behind Nym</h2>
+        <div className="term">
+          <div role="group" aria-label="Ways to use Quietpipe">
+            {TABS.map((name) => (
+              <button type="button" key={name} aria-pressed={name === tab} onClick={() => { setTab(name); }}>
+                {name === tab && <motion.i layoutId="tool" />}<span>{name}</span>
+              </button>
+            ))}
+          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div className="body" key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
+              {tab === TABS[0] && <OwnWallet />}
+              {tab === TABS[1] && <Step title="viem over Nym" note="Two published packages. If Nym is down the call fails and nothing goes direct."><Command text="npm install @nymproject/mix-fetch viem" /><div className="cmd block"><pre>{CODE}</pre><Copy text={CODE} /></div></Step>}
+              {tab === TABS[2] && <Step title="See who an app talks to" note="Uses the same install and your Google Chrome, with an empty wallet. This visit does not go through Nym."><Command text="quietpipe check https://venus.io" /><pre>{'18 hosts saw this machine’s IP, 16 of them on other domains.\nHosts that also got the address: 5.'}</pre><p>Result from 23 December 2026.</p></Step>}
+            </motion.div>
+          </AnimatePresence>
+          <p className="more"><a href="./docs.html">Read the docs</a> for updates, removal and what to do when a route goes silent.</p>
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,8 +1,7 @@
 import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import NumberFlow from '@number-flow/react';
 import { animate } from 'motion';
-import { useRef, useState } from 'react';
-import { CLEARNET_EXCEPTIONS } from '../../core/routes';
+import { type RefObject, useRef, useState } from 'react';
 import { FLOWS, RUN_FACTS, type TimedCall } from '../data';
 import { REDUCED } from '../hooks';
 
@@ -11,9 +10,18 @@ const TICKS = [100, 300, 1000, 3000, 10_000];
 /** Position on a logarithmic axis, in percent. */
 const at = (value: number) => `${(Math.log(value / FASTEST) / Math.log(SLOWEST / FASTEST)) * 100}%`;
 
+function Tube({ route, capsule }: { route: 'nym' | 'direct'; capsule: RefObject<HTMLImageElement | null> }) {
+  return (
+    <div>
+      <img className="glass" src="./scene/lane.webp" alt="" loading="lazy" />
+      <span><img ref={capsule} src={`./scene/lane-${route}.webp`} alt="" width="68" height="42" loading="lazy" /></span>
+    </div>
+  );
+}
+
 function Race({ flow }: { flow: TimedCall }) {
-  const direct = useRef<HTMLElement>(null);
-  const nym = useRef<HTMLElement>(null);
+  const direct = useRef<HTMLImageElement>(null);
+  const nym = useRef<HTMLImageElement>(null);
   const [running, setRunning] = useState(false);
 
   // One second here was one second on the wire.
@@ -31,8 +39,8 @@ function Race({ flow }: { flow: TimedCall }) {
         <b>{flow.name}</b>
         <button type="button" disabled={running} onClick={() => void run()}><ArrowClockwiseIcon weight="bold" aria-hidden="true" />Replay at true speed</button>
       </div>
-      <div className="lane"><span>Direct</span><div><i className="go" ref={direct} /></div><b><NumberFlow value={flow.direct} suffix=" ms" /></b></div>
-      <div className="lane"><span>Through Nym</span><div><i className="go nym" ref={nym} /></div><b><NumberFlow value={flow.nym} suffix=" ms" /></b></div>
+      <div className="lane"><span>Direct</span><Tube route="direct" capsule={direct} /><b><NumberFlow value={flow.direct} suffix=" ms" /></b></div>
+      <div className="lane"><span>Through Nym</span><Tube route="nym" capsule={nym} /><b><NumberFlow value={flow.nym} suffix=" ms" /></b></div>
     </div>
   );
 }
@@ -46,7 +54,7 @@ export function Speed() {
       <div className="wrap">
         <div className="lead">
           <h2 id="speed-title">Nym adds about {(added / 1000).toFixed(1)} seconds per request</h2>
-          <p>We timed {calls} requests each way. {failures === 0 ? 'None' : failures} failed through Nym. Opening the tunnel comes first, once per visit: {setup} in this run, and 15 to 52 s in a browser</p>
+          <p>We timed {calls} requests each way. {failures === 0 ? 'None' : failures} failed through Nym. Opening the route comes first, once per visit. It took {setup} in this run and takes 15 to 52 s in a browser.</p>
         </div>
         <div className="chart">
           {flow && <Race flow={flow} />}
@@ -61,15 +69,8 @@ export function Speed() {
                 </div>
               </button>
             ))}
-            <p className="key"><span><i />Direct</span><span><i className="nym" />Through Nym</span><span className="when">Each mark is one request, {day}. Pick a row to time it</span></p>
+            <p className="key"><span><i />Direct</span><span><i className="nym" />Through Nym</span><span className="when">Each mark is one request, {day}. Pick a row to time it.</span></p>
           </div>
-        </div>
-        <div className="outside" role="region" aria-labelledby="outside-title" tabIndex={0}>
-          <table>
-            <caption id="outside-title">What still travels outside Nym</caption>
-            <thead><tr><th scope="col">Request</th><th scope="col">Goes to</th><th scope="col">Why</th></tr></thead>
-            <tbody>{CLEARNET_EXCEPTIONS.map((e) => <tr key={e.flow}><th scope="row">{e.flow}</th><td>{e.host}</td><td>{e.reason}</td></tr>)}</tbody>
-          </table>
         </div>
       </div>
     </section>

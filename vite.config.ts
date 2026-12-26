@@ -1,5 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { NETWORKS } from './src/core/networks.ts';
+import { CLEARNET_EXCEPTIONS } from './src/core/routes.ts';
 
 /**
  * The enforcement half of the bypass guard: no RPC host is listed, so the
@@ -35,10 +37,23 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/** Fills the tables in docs.html from the same lists the code uses. */
+function docsTables(): Plugin {
+  const table = (head: string[], rows: string[][]) =>
+    `<table><thead><tr>${head.map((cell) => `<th scope="col">${cell}</th>`).join('')}</tr></thead><tbody>${rows.map(([first = '', ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((cell, i) => `<td data-head="${head[i + 1]}">${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return {
+    name: 'quietpipe-docs-tables',
+    transformIndexHtml: (html) =>
+      html
+        .replace('<!--networks-->', table(['Network', 'Command', 'Chain ID', 'Currency'], NETWORKS.map((n) => [n.name, `<code>quietpipe proxy ${n.id}</code>`, `${n.chainId}`, n.testnet ? 'tBNB' : 'BNB'])))
+        .replace('<!--outside-->', table(['Request', 'Goes to', 'Why'], CLEARNET_EXCEPTIONS.map((e) => [e.flow, e.host, e.reason]))),
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), contentSecurityPolicy()],
+  plugins: [react(), docsTables(), contentSecurityPolicy()],
   // The tunnel ships as one large lazy chunk (the Nym WASM client, inlined).
-  build: { chunkSizeWarningLimit: 20_000 },
+  build: { chunkSizeWarningLimit: 20_000, rolldownOptions: { input: ['index.html', 'docs.html'] } },
   optimizeDeps: { exclude: ['@nymproject/mix-fetch', '@nymproject/mix-tunnel'] },
 });

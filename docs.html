@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f6f8f9" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Quietpipe docs: put a wallet, Foundry or your code behind Nym</title>
+    <meta name="description" content="Install the Quietpipe proxy in one line, add it to MetaMask, Rabby or Foundry, call BNB Chain through Nym from your own code, and see what stays visible." />
+    <meta property="og:title" content="Quietpipe docs" />
+    <meta property="og:description" content="Put a wallet, Foundry or your own code behind the Nym mixnet." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://quietpipe.pages.dev/docs" />
+    <meta property="og:image" content="https://quietpipe.pages.dev/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://quietpipe.pages.dev/docs" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script type="module" src="/src/web/docs.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <a class="logo" href="./"><img src="/favicon.svg" alt="" width="30" height="30" />Quietpipe</a>
+        <nav aria-label="Site"><a href="./#servers">App check</a><a href="./#route">The route</a><a href="./#speed">Timings</a><a href="./docs.html" aria-current="page">Docs</a></nav>
+        <a class="solid" href="./">Look up an address</a>
+      </div>
+    </header>
+    <div class="wrap docs">
+      <nav class="toc" aria-label="On this page">
+        <a href="#site">On the site</a>
+        <a href="#install">Install the proxy</a>
+        <a href="#wallet">MetaMask or Rabby</a>
+        <a href="#foundry">Foundry</a>
+        <a href="#code">Your own code</a>
+        <a href="#check">Check an app</a>
+        <a href="#outside">What travels outside Nym</a>
+        <a href="#limits">Limits</a>
+        <a href="#problems">When something fails</a>
+      </nav>
+      <main id="main">
+        <h1>Docs</h1>
+        <p class="first">Three ways to use Quietpipe: on the site, in front of your own wallet, or in your code. All three ask BNB Chain through the Nym mixnet, so the server sees Nym’s IP address instead of yours.</p>
+
+        <section id="site">
+          <h2>On the site</h2>
+          <p>Paste an address on the <a href="./">first screen</a>, pick a network and press “Look up”. No wallet or account is needed. Opening a Nym route usually takes 15 to 52 seconds, and each answer about a second after that.</p>
+          <p>To send a payment, use the <a href="./#wallet">throwaway wallet</a> your browser made. It works on BSC testnet and opBNB testnet only, and its key stays in this browser’s storage. Never send real funds to it.</p>
+        </section>
+
+        <section id="install">
+          <h2>Install the proxy</h2>
+          <p>The proxy is a small program that gives your own wallet an RPC address on your machine. Its only way out is Nym.</p>
+          <pre><code>curl -fsSL https://github.com/irham3/quietpipe/releases/latest/download/install.sh | sh</code></pre>
+          <p>It runs on macOS and Linux, and inside WSL on Windows, without root. The script checks the download against its SHA-256 checksum. If you don’t have Node.js 22.17 or later, it also fetches one from nodejs.org for Quietpipe alone. Files go to <code>~/.local/share/quietpipe</code>, with a link at <code>~/.local/bin/quietpipe</code>.</p>
+          <pre><code>quietpipe proxy bsc</code></pre>
+          <p>Wait for “Ready”, and leave the window open while you use it. If a Nym route goes silent, the proxy opens another one by itself. It never falls back to a direct request.</p>
+          <p>Run the install line again to update. To remove Quietpipe:</p>
+          <pre><code>rm -r ~/.local/share/quietpipe ~/.local/bin/quietpipe</code></pre>
+        </section>
+
+        <section id="wallet">
+          <h2>MetaMask or Rabby</h2>
+          <p>Start the proxy for one network, then press “Add to my wallet” <a href="./#tools">on the site</a>, or add the network by hand with these values.</p>
+          <!--networks-->
+          <p>The RPC URL is always <code>http://127.0.0.1:8545</code>. For a second network, run another proxy with <code>--port 8546</code>. We tried the proxy with Foundry and curl, and it answers calls that come from an extension, but we have not yet tested it inside a wallet.</p>
+          <p>If your wallet already has the network, check that the new URL is the one selected. The wallet’s own price, token and phishing-list requests still go out directly.</p>
+        </section>
+
+        <section id="foundry">
+          <h2>Foundry</h2>
+          <pre><code>cast block-number --rpc-url http://127.0.0.1:8545</code></pre>
+          <p>Any tool that takes an RPC URL works the same way. Web pages are refused, so a site you visit can’t use the port. Only the body of a request goes upstream, never its headers.</p>
+        </section>
+
+        <section id="code">
+          <h2>Your own code</h2>
+          <p>Nym’s <code>mixFetch</code> fits into viem’s own transport. You need nothing from Quietpipe for this. The first call on a new route can take 15 seconds or more, so the timeout is longer than viem’s usual 10.</p>
+          <pre><code>npm install @nymproject/mix-fetch viem</code></pre>
+          <pre><code>import { mixFetch, setupMixTunnel } from '@nymproject/mix-fetch';
+import { createPublicClient, http } from 'viem';
+import { bsc } from 'viem/chains';
+
+await setupMixTunnel();
+const client = createPublicClient({
+  chain: bsc,
+  transport: http('https://bsc-rpc.publicnode.com', {
+    fetchFn: mixFetch,
+    retryCount: 0,
+    timeout: 60_000,
+  }),
+});
+console.log(await client.getBlockNumber());</code></pre>
+          <p>In a web page, also leave the RPC host out of <code>connect-src</code> in your Content Security Policy. The browser then refuses a direct call even if your code makes one by mistake. That is what this site does.</p>
+        </section>
+
+        <section id="check">
+          <h2>Check an app</h2>
+          <pre><code>quietpipe check https://pancakeswap.finance</code></pre>
+          <p>This opens the app in your Google Chrome with a new, empty wallet and lists every server it contacts, and which of them received the wallet address. The visit is direct, so those servers do see your IP. Add <code>--out folder</code> to keep the result as JSON.</p>
+        </section>
+
+        <section id="outside">
+          <h2>What travels outside Nym</h2>
+          <!--outside-->
+          <p>The proxy makes two of these connections: the node list and the entry gateway. Installing it downloads from GitHub, and from nodejs.org if Node.js is missing, over your normal connection.</p>
+        </section>
+
+        <section id="limits">
+          <h2>Limits</h2>
+          <ul>
+            <li>The server still reads your request, including the wallet address in it. It only loses your IP.</li>
+            <li>Payments, amounts and balances stay public onchain.</li>
+            <li>Someone who can watch both ends of the mixnet at once is outside what Quietpipe claims to stop.</li>
+            <li>This is a hackathon prototype without an outside audit. The <a href="https://github.com/irham3/quietpipe/blob/main/THREAT-MODEL.md">threat model</a> lists the rest.</li>
+          </ul>
+        </section>
+
+        <section id="problems">
+          <h2>When something fails</h2>
+          <dl>
+            <dt>“The Nym route went silent” on the site</dt>
+            <dd>Some Nym exits stop answering. Press “Reload for a new route”. Nothing was sent directly.</dd>
+            <dt>“5 Nym routes in a row did not answer”</dt>
+            <dd>The network is having a bad moment, or your connection blocks port 9001. Try again later or on another connection.</dd>
+            <dt>“port 8545 is in use”</dt>
+            <dd>Another proxy or a local node has it. Add <code>--port 8546</code> and use that number in your wallet.</dd>
+            <dt>“Not sent. This wallet has no test BNB yet”</dt>
+            <dd>Copy the throwaway address and ask the <a href="https://www.bnbchain.org/en/testnet-faucet">BNB Chain faucet</a> for some. BNB Chain also hands it out through Discord and Telegram, see <a href="https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/">its faucet page</a>. Those sites see your IP.</dd>
+            <dt>“Google Chrome did not start”</dt>
+            <dd><code>quietpipe check</code> needs Google Chrome installed. The proxy does not.</dd>
+            <dt>Anything else</dt>
+            <dd><a href="https://github.com/irham3/quietpipe/issues">Open an issue</a>. Leave out keys and IP addresses.</dd>
+          </dl>
+        </section>
+      </main>
+    </div>
+    <footer>
+      <div class="wrap">
+        <p>Free and open source. The site’s wallet is testnet only. The BNB Chain and Nym logos belong to their owners, who do not endorse this project.</p>
+        <nav aria-label="Links"><a href="./">Home</a><a href="https://github.com/irham3/quietpipe">GitHub</a><a href="https://github.com/irham3/quietpipe/blob/main/ROUTING-REPORT.md">Routing report</a><a href="https://github.com/irham3/quietpipe/blob/main/THREAT-MODEL.md">Threat model</a></nav>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -52,8 +52,9 @@ try {
   const viaNym = Number(await page.locator('.count b').first().innerText());
   // Blocked attempts come last: they name the RPC host, and must still not reach the network log.
   await page.getByRole('button', { name: 'Try to skip Nym' }).click();
-  await page.locator('.verdict li').nth(1).waitFor();
-  const bypass = await page.locator('.verdict li').allInnerTexts();
+  const verdict = page.locator('.verdict').filter({ hasNotText: /^Asking/ });
+  await verdict.waitFor();
+  const bypass = [await verdict.innerText()];
   const version = browser.version();
   await browser.close();
 

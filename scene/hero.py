@@ -19,7 +19,7 @@ WIDTH, HEIGHT = 2600, 440
 FRAMES = 40
 rig.camera(scene, WIDTH, HEIGHT, scale)
 REACH = 1.75
-clamps = [rig.clamp(m, x, R) for x in (-9.4, -3.84, 5.7, 10.4)]
+clamps = [rig.clamp(m, x, R) for x in (-9.4, -3.84, 6.4, 11)]
 
 if 'direct' in parts or 'capsules' in parts:
     straight = rig.tube(m, -30, 30, R)

@@ -63,7 +63,7 @@ function useLinkedSection(): void {
 function useReveals(): void {
   useGSAP(() => {
     if (REDUCED) return;
-    gsap.utils.toArray<HTMLElement>('.bench, .chart, .grid > *, .views').forEach((block) => {
+    gsap.utils.toArray<HTMLElement>('.bench, .chart, .term').forEach((block) => {
       gsap.from(block, { y: 56, opacity: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: block, start: 'top 88%' } });
     });
   });
@@ -85,7 +85,7 @@ export function App() {
             <a href="#servers">App check</a>
             <a href="#route">The route</a>
             <a href="#speed">Timings</a>
-            <a href="#tools">Proxy and code</a>
+            <a href="./docs.html">Docs</a>
           </nav>
           <a className="solid" href="#wallet">Send a test payment</a>
         </div>
@@ -95,6 +95,7 @@ export function App() {
         <div className="wrap">
           <p>Free and open source. Testnet only, so never send real funds to it. The BNB Chain and Nym logos belong to their owners, who do not endorse this project.</p>
           <nav aria-label="Links">
+            <a href="./docs.html">Docs</a>
             <a href={REPO}>GitHub</a>
             <a href={`${REPO}/blob/main/ROUTING-REPORT.md`}>Routing report</a>
             <a href={`${REPO}/blob/main/THREAT-MODEL.md`}>Threat model</a>
