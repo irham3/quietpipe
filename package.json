@@ -14,11 +14,12 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
-    "leaks": "tsx src/audit/cli.ts",
+    "leaks": "tsx src/cli/main.ts check --out public/audits",
     "report": "tsx src/audit/report.ts",
     "check-site": "tsx src/audit/site-check.ts",
-    "proxy": "tsx src/proxy/cli.ts",
-    "send": "tsx --env-file=.env src/audit/send.ts"
+    "proxy": "tsx src/cli/main.ts proxy",
+    "send": "tsx --env-file=.env src/audit/send.ts",
+    "release": "tsx scripts/release.ts && sh scripts/test-install.sh"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",

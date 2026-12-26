@@ -5,7 +5,7 @@ import { median } from '../audit/render';
 
 /** The same files the routing report is built from. */
 const RUN = report as Measurement;
-const AUDITS = import.meta.glob<AuditFile>(['../../public/audits/*.json', '!../../public/audits/index.json'], { eager: true, import: 'default' });
+const AUDITS = import.meta.glob<AuditFile>('../../public/audits/*.json', { eager: true, import: 'default' });
 
 /** Reserved for documentation, so it is nobody's. */
 export const YOUR_IP = '203.0.113.24';

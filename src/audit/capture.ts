@@ -1,7 +1,8 @@
+import { fileURLToPath } from 'node:url';
 import { chromium, type Locator, type Page } from 'playwright-core';
 import type { CapturedRequest } from '../core/leaks';
 
-const CANARY_WALLET = new URL('./canary-wallet.js', import.meta.url).pathname;
+const CANARY_WALLET = fileURLToPath(new URL('./canary-wallet.js', import.meta.url));
 
 /** Best effort: open the connect dialog and pick the injected wallet. */
 async function pressConnect(page: Page): Promise<void> {
@@ -19,7 +20,9 @@ async function pressConnect(page: Page): Promise<void> {
 }
 
 export async function capture(url: string, address: string, seconds: number) {
-  const browser = await chromium.launch({ channel: 'chrome', headless: true, chromiumSandbox: true });
+  const browser = await chromium.launch({ channel: 'chrome', headless: true, chromiumSandbox: true }).catch((error: unknown) => {
+    throw new Error('Google Chrome did not start. This check needs it installed: https://www.google.com/chrome', { cause: error });
+  });
   try {
     const context = await browser.newContext({ serviceWorkers: 'block' });
     await context.addInitScript({ content: `window.quietpipeCanary = ${JSON.stringify(address)};` });

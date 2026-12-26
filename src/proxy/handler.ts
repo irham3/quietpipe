@@ -50,14 +50,16 @@ export function createHandler(url: string, send: FetchLike, log: (line: string) 
       reply(res, 400, failure(-32600, 'not a JSON-RPC request, or larger than 1 MB'));
       return;
     }
+    // The names come from the caller and are printed in a terminal, so control characters must not pass.
+    const names = methods.join(', ').replace(/[^\w, ]/g, '?').slice(0, 200);
     const started = performance.now();
     try {
       const upstream = await send(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
       reply(res, upstream.status, await upstream.text());
-      log(`mixnet  ${methods.join(', ')}  ${Math.round(performance.now() - started)} ms`);
+      log(`mixnet  ${names}  ${Math.round(performance.now() - started)} ms`);
     } catch (error) {
       reply(res, 502, failure(-32099, `the mixnet request failed and was not sent directly: ${error instanceof Error ? error.message : String(error)}`));
-      log(`failed  ${methods.join(', ')}`);
+      log(`failed  ${names}`);
     }
   };
 }
