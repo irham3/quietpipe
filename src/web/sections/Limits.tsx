@@ -1,54 +1,64 @@
-import { useGSAP } from '@gsap/react';
-import { CheckIcon, CopyIcon } from '@phosphor-icons/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useRef, useState } from 'react';
-import { REDUCED } from '../hooks';
+import { AnimatePresence, motion } from 'motion/react';
+import { useState } from 'react';
 
-const COMMANDS = [
-  ['See who your own app tells', 'pnpm leaks https://your-app.example'],
-  ['Give Foundry or another wallet a Nym route', 'pnpm proxy bsc-testnet'],
-] as const;
+interface View { fact: string; about: string; safe?: boolean }
+interface Watcher { who: string; direct: View; nym: View; verdict: string; text: string }
 
-function Command({ title, command }: { title: string; command: string }) {
-  const [state, setState] = useState<'Copy' | 'Copied' | 'Select it'>('Copy');
-  const show = (next: typeof state) => { setState(next); window.setTimeout(() => { setState('Copy'); }, 1600); };
-  const copy = () => { void navigator.clipboard.writeText(command).then(() => { show('Copied'); }, () => { show('Select it'); }); };
+const PAYMENTS: View = { fact: 'Your wallet', about: 'its payments and amounts' };
+const SERVER: Watcher = {
+  who: 'The BNB Chain server',
+  direct: { fact: 'Your IP', about: 'asks about your wallet address' },
+  nym: { fact: 'Nym’s IP', about: 'asks about your wallet address', safe: true },
+  verdict: 'Your IP is hidden',
+  text: 'It has to read the request to answer it, so it still sees the address you ask about',
+};
+const WATCHERS: Watcher[] = [
+  {
+    who: 'Your internet provider',
+    direct: { fact: 'Your IP', about: 'talks to a BNB Chain server' },
+    nym: { fact: 'Your IP', about: 'talks to a Nym gateway' },
+    verdict: 'Partly hidden',
+    text: 'It can tell you use Nym, not what for',
+  },
+  SERVER,
+  {
+    who: 'Anyone reading the chain',
+    direct: PAYMENTS,
+    nym: PAYMENTS,
+    verdict: 'Still visible',
+    text: 'Nothing changes here. Quietpipe hides where you connect from, not what you do on chain',
+  },
+];
+
+function Sight({ title, route, view }: { title: string; route: 'direct' | 'nym'; view: View }) {
   return (
-    <div className="offer">
+    <div className={`view ${route}`}>
       <h3>{title}</h3>
-      <button type="button" className="command" onClick={copy} aria-label={`Copy ${command}`}><code>{command}</code>{state === 'Copied' ? <CheckIcon weight="bold" /> : <CopyIcon weight="bold" />}<span aria-live="polite">{state}</span></button>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.div key={view.fact + view.about} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.24 }}>
+          <b className={view.safe ? 'safe' : ''}>{view.fact}</b><span>{view.about}</span>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }
 
 export function Limits() {
-  const root = useRef<HTMLElement>(null);
-  useGSAP(() => {
-    if (REDUCED) return;
-    gsap.registerPlugin(ScrollTrigger);
-    // The letter slides out of the opened capsule as it comes into view.
-    gsap.timeline({ scrollTrigger: { trigger: '.letter-wrap', start: 'top 82%', end: 'top 22%', scrub: 0.5 } })
-      .fromTo('.shell-end', { y: 0, rotate: 0 }, { y: -26, rotate: -7, ease: 'none', duration: 0.25 })
-      .fromTo('.letter', { yPercent: -88 }, { yPercent: 0, ease: 'none', duration: 1 }, 0.1);
-  }, { scope: root });
+  const [watcher, setWatcher] = useState(SERVER);
   return (
-    <section className="open" id="limits" ref={root} aria-labelledby="limits-title">
-      <div className="open-side">
-        <h2 id="limits-title">What Quietpipe can’t hide</h2>
-        <p>The server still has to read a request to answer it</p>
-        {COMMANDS.map(([title, command]) => <Command key={command} title={title} command={command} />)}
-      </div>
-      <div className="letter-wrap">
-        <div className="shell-end" aria-hidden="true" />
-        <div className="shell" aria-hidden="true" />
-        <div className="letter-clip">
-          <dl className="letter">
-            <dt>Your wallet address</dt><dd>The server reads the address you ask about. It just can’t tie your IP to it</dd>
-            <dt>Your transactions</dt><dd>Everything on BNB Chain stays public, with its full history</dd>
-            <dt>The first connection</dt><dd>Loading this page and reaching a Nym gateway use your normal connection</dd>
-            <dt>Extension wallets</dt><dd>A page can’t reroute MetaMask. Point it at the local proxy, which covers its chain requests and nothing else it sends</dd>
-          </dl>
+    <section className="limits" id="limits" aria-labelledby="limits-title">
+      <div className="wrap">
+        <div>
+          <h2 id="limits-title">What Quietpipe can’t hide</h2>
+          <p>Pick who is watching</p>
+          <div className="who" role="group" aria-label="Who is watching">
+            {WATCHERS.map((w) => <button type="button" key={w.who} aria-pressed={w === watcher} onClick={() => { setWatcher(w); }}>{w.who}</button>)}
+          </div>
+        </div>
+        <div className="views">
+          <Sight title="With a normal wallet" route="direct" view={watcher.direct} />
+          <Sight title="Through Quietpipe" route="nym" view={watcher.nym} />
+          <p role="status"><b>{watcher.verdict}</b>{watcher.text}</p>
         </div>
       </div>
     </section>

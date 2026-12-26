@@ -4,10 +4,10 @@ Record the production build (`pnpm build && pnpm preview`) or the deployed site.
 
 | Time | Screen | Voice |
 |---|---|---|
-| 0:00 | First screen, press "Without Quietpipe". The red label reaches the server | "Every time your wallet checks a balance, a server sees your IP address." |
-| 0:12 | Press "With Quietpipe". The label changes after the three drums | "Quietpipe sends the same request through the Nym mixnet. The server gets Nym's address." |
-| 0:25 | "Who sees your IP": PancakeSwap, then Venus | "This is one real visit to PancakeSwap with an empty wallet. 25 other servers got my IP. The red ones also got the wallet address." |
-| 0:45 | "How it works": press "Mix them", pick one, then the table below | "Each relay reorders requests. No one on the way knows both who asked and what they asked." |
+| 0:00 | First screen, choose "directly". The black label reaches the server | "Every time your wallet checks a balance, a server sees your IP address." |
+| 0:12 | Choose "through Nym". The label turns green after the mixer | "Quietpipe sends the same request through the Nym mixnet. The server gets Nym's address." |
+| 0:25 | "Who sees you": PancakeSwap, then Venus | "This is one real visit to PancakeSwap with an empty wallet. 25 other servers got my IP. The filled sockets also got the wallet address." |
+| 0:45 | "How it works": scroll from Quietpipe to the server | "Each relay reorders requests. No one on the way knows both who asked and what they asked." |
 | 1:00 | Wallet: press "Connect and read balances". Cut the wait | "This wallet has no other way out. Balance, nonce and gas arrive from BSC testnet through Nym." |
 | 1:15 | Send 0.0001 tBNB to yourself, wait for "Confirmed in block" | "Signed in the page, broadcast over the mixnet, and the receipt came back the same way." |
 | 1:40 | Press "Compare my two IPs". Blur your own address | "The same test server sees two different addresses." |

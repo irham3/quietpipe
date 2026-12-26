@@ -11,9 +11,9 @@ import type { SiteCheck } from './site-check-file';
 const RPC_HOSTS = NETWORKS.map((n) => new URL(n.rpcUrl).host);
 const CONTROL_HOST = 'validator.nymtech.net';
 /** Reads the balances. A route can go quiet; the page then offers a reload, so take it as a visitor would. */
-async function connect(page: Page): Promise<void> {
+async function connect(page: Page, url: string): Promise<void> {
   const again = page.getByRole('button', { name: 'Read again' }).and(page.locator(':enabled'));
-  await page.goto('http://localhost:4199/');
+  await page.goto(url);
   for (let attempt = 1; attempt <= 3; attempt++) {
     await page.getByRole('button', { name: 'Connect and read balances' }).click();
     const failed = page.getByRole('button', { name: 'Reload and try another route' });
@@ -28,7 +28,10 @@ async function connect(page: Page): Promise<void> {
 
 const folder = await mkdtemp(join(tmpdir(), 'quietpipe-'));
 const log = join(folder, 'net.json');
-const server = await preview({ preview: { port: 4199, strictPort: true }, logLevel: 'warn' });
+// Not strict: another preview may already hold the port.
+const server = await preview({ preview: { port: 4199, strictPort: false }, logLevel: 'warn' });
+const siteUrl = server.resolvedUrls?.local[0];
+if (!siteUrl) throw new Error('the preview server has no local address');
 const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true, args: [`--log-net-log=${log}`] });
 try {
   const page = await browser.newPage();
@@ -39,15 +42,15 @@ try {
   };
   page.on('request', (request) => { add(request.url()); });
   page.on('websocket', (socket) => { add(socket.url()); });
-  await connect(page);
+  await connect(page, siteUrl);
   await page.getByRole('button', { name: 'Send through Nym' }).click();
   await page.getByRole('button', { name: 'Send through Nym' }).and(page.locator(':enabled')).waitFor({ timeout: 240_000 });
   const payment = await page.locator('.sent').innerText();
   const viaNym = Number(await page.locator('.count b').first().innerText());
   // Blocked attempts come last: they name the RPC host, and must still not reach the network log.
   await page.getByRole('button', { name: 'Try to skip Nym' }).click();
-  await page.locator('ul.ips li').nth(1).waitFor();
-  const bypass = await page.locator('ul.ips li').allInnerTexts();
+  await page.locator('.verdict li').nth(1).waitFor();
+  const bypass = await page.locator('.verdict li').allInnerTexts();
   const version = browser.version();
   await browser.close();
 

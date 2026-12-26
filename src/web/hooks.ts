@@ -1,27 +1,40 @@
-import { useEffect, useState, type RefObject } from 'react';
-
 export const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-interface Box { top: number; width: number; height: number }
-
-/** Size of an element, and its offset inside the positioned parent. */
-export function useBox(ref: RefObject<HTMLElement | null>): Box | null {
-  const [box, setBox] = useState<Box | null>(null);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const watch = new ResizeObserver(() => {
-      const next = { top: node.offsetTop, width: node.clientWidth, height: node.clientHeight };
-      setBox((old) => (old?.width === next.width && old.height === next.height && old.top === next.top ? old : next));
-    });
-    watch.observe(node);
-    return () => { watch.disconnect(); };
-  }, [ref]);
-  return box;
-}
-
-export function onVisible(node: Element, act: (visible: boolean) => void): () => void {
-  const watch = new IntersectionObserver(([entry]) => { act(entry?.isIntersecting ?? false); });
-  watch.observe(node);
-  return () => { watch.disconnect(); };
+/**
+ * Calls `draw` on every frame while the element is on screen and the tab is
+ * visible, and `resize` whenever its size changes. Returns the clean-up.
+ */
+export function animateOnScreen(node: Element, { draw, resize }: { draw: (now: number, seconds: number) => void; resize: () => void }): () => void {
+  let visible = false;
+  let frame = 0;
+  let before = 0;
+  const tick = (now: number) => {
+    // A long pause must not become one big jump.
+    const seconds = before ? Math.min((now - before) / 1000, 0.05) : 0;
+    before = now;
+    draw(now, seconds);
+    frame = visible && !document.hidden ? requestAnimationFrame(tick) : 0;
+  };
+  const wake = () => {
+    if (frame) return;
+    before = 0;
+    frame = requestAnimationFrame(tick);
+  };
+  const size = new ResizeObserver(() => {
+    resize();
+    wake();
+  });
+  const sight = new IntersectionObserver(([entry]) => {
+    visible = entry?.isIntersecting ?? false;
+    if (visible) wake();
+  });
+  size.observe(node);
+  sight.observe(node);
+  document.addEventListener('visibilitychange', wake);
+  return () => {
+    cancelAnimationFrame(frame);
+    size.disconnect();
+    sight.disconnect();
+    document.removeEventListener('visibilitychange', wake);
+  };
 }

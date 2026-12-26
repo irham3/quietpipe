@@ -1,4 +1,4 @@
-import { motion, MotionConfig } from 'motion/react';
+import { motion } from 'motion/react';
 import { type SyntheticEvent, useMemo, useState } from 'react';
 import { formatUnits, isAddress, parseEther, toHex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
@@ -120,32 +120,30 @@ export function Wallet() {
     void send({ to, value: parseEther(amount) });
   }
 
-  const line = { off: 'Not connected. Nothing has been sent', starting: 'Connecting to Nym. This takes 10 to 50 seconds', up: '', failed: '' }[tunnel.status];
+  const line = { off: 'Not connected. Nothing has been sent', starting: 'Connecting to Nym. This can take up to a minute', up: '', failed: '' }[tunnel.status];
   return (
-    <section className="desk" id="wallet" aria-labelledby="wallet-title">
-      <div className="desk-head">
+    <section className="desk wrap" id="wallet" aria-labelledby="wallet-title">
+      <div className="lead">
         <h2 id="wallet-title">Try the wallet on testnet</h2>
         <p>It makes a throwaway key in this browser and sends every request through Nym. If Nym is down, the request fails; it never goes direct</p>
       </div>
       <div className="desk-grid">
         <section className="board" aria-label="Balances">
-          <div className="who">
+          <div className="account">
             <img src={LOGOS.bnb} alt="BNB Chain" width="32" height="32" />
             <select aria-label="Network" value={network.id} disabled={busy} onChange={(e) => { setNetwork(NETWORKS.find((n) => n.id === e.target.value) ?? DEFAULT_NETWORK); setValues({}); setSent(undefined); }}>
               {NETWORKS.map((n) => <option key={n.id} value={n.id}>{n.name}{n.testnet ? '' : ' (read only)'}</option>)}
             </select>
             <code>{account.address}</code>
           </div>
-          <MotionConfig reducedMotion="user">
-            <dl>{walletReads(network, account.address).map(({ label }) => (
-              <div key={label}><dt>{label}</dt><dd>{values[label] && <motion.span initial={{ x: 90 }} animate={{ x: 0 }} transition={{ type: 'spring', stiffness: 240, damping: 24 }}>{values[label]}</motion.span>}</dd></div>
-            ))}</dl>
-          </MotionConfig>
+          <dl>{walletReads(network, account.address).map(({ label }) => (
+            <div key={label}><dt>{label}</dt><dd>{values[label] && <motion.span initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.3, ease: 'easeOut' }}>{values[label]}</motion.span>}</dd></div>
+          ))}</dl>
           <div className="go">
             {tunnel.status === 'failed' || quiet
-              ? <button type="button" className="send" onClick={() => { location.reload(); }}>Reload and try another route</button>
-              : <button type="button" className="send" disabled={busy} onClick={() => void refresh()}>{tunnel.status === 'up' ? 'Read again' : 'Connect and read balances'}</button>}
-            <p role="status" className="status">{tunnel.status === 'up' && <img src={LOGOS.nym} alt="" width="26" height="26" />}{' '}{quiet ? 'This Nym route stopped answering. Reload to get a new one; nothing went direct' : tunnel.status === 'up' ? `Connected through Nym in ${(tunnel.setupMs / 1000).toFixed(1)} s` : tunnel.status === 'failed' ? `Could not connect: ${tunnel.error}` : line}</p>
+              ? <button type="button" className="solid" onClick={() => { location.reload(); }}>Reload and try another route</button>
+              : <button type="button" className="solid" disabled={busy} onClick={() => void refresh()}>{tunnel.status === 'up' ? 'Read again' : 'Connect and read balances'}</button>}
+            <p role="status" className="status">{tunnel.status === 'up' && <img src={LOGOS.nym} alt="" width="20" height="20" />}{quiet ? 'This Nym route stopped answering. Reload to get a new one; nothing went direct' : tunnel.status === 'up' ? `Connected through Nym in ${(tunnel.setupMs / 1000).toFixed(1)} s` : tunnel.status === 'failed' ? `Could not connect: ${tunnel.error}` : line}</p>
           </div>
         </section>
         <section className="form" aria-labelledby="form-title">
@@ -154,7 +152,7 @@ export function Wallet() {
             <form onSubmit={submit}>
               <label>To<input name="to" defaultValue={account.address} spellCheck={false} autoComplete="off" required /></label>
               <label>Amount in {network.chainId === 97 ? 'tBNB' : 'opBNB testnet BNB'}<input name="amount" defaultValue="0.0001" inputMode="decimal" autoComplete="off" required /></label>
-              <button type="submit" className="send" disabled={busy}>Send through Nym</button>
+              <button type="submit" className="solid" disabled={busy}>Send through Nym</button>
               <button type="button" className="plain" disabled={busy} onClick={() => void sha256('./report.json').then((hash) => send({ to: account.address, value: 0n, data: hash }), (e: unknown) => { setSent({ status: message(e) }); })}>Record the report’s hash onchain</button>
             </form>
           ) : <p>Mainnet is read only here. Never send real funds to this address</p>}
