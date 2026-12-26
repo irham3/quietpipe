@@ -1,10 +1,11 @@
 # Pictures of the tube
 
-The tube on the site is modelled in Python and rendered with Cycles in Blender 5.3. `rig.py` holds the parts, materials, light and camera. `hero.py` renders the first screen, `route.py` the five stops.
+The tube on the site is modelled in Python and rendered with Cycles in Blender 5.3. `rig.py` holds the parts, materials, light and camera. `hero.py` renders the first screen, `route.py` the five stops, `jack.py` the sockets.
 
 ```sh
 blender -b --factory-startup --python hero.py -- OUT 2 128 nym direct capsules turn
 blender -b --factory-startup --python route.py -- OUT 2 128 MARK.png BNB.png
+blender -b --factory-startup --python jack.py -- OUT 160
 python3 pack.py OUT ../public/scene
 ```
 
