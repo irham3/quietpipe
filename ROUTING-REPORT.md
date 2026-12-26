@@ -22,6 +22,7 @@ The numbers come from that run; edit the code and regenerate, not this file.
 | Entry gateway | a Nym gateway (wss) | clearnet | Carries the mixnet packets. The gateway sees your IP, not your destinations. |
 | Direct IP baseline | api.ipify.org | clearnet | Only when you press compare: the control half of the source-IP check. |
 | Block explorer link | BscScan or opBNBScan | clearnet | Only when you open the link. The receipt itself is read over the mixnet and shown in the page. |
+| Testnet faucet link | www.bnbchain.org | clearnet | Only when you open the link. The faucet sees your IP and the address you ask it to fund. |
 
 The report script also sends the direct half of each latency pair over clearnet, on purpose. The web wallet has no such path: its Content Security Policy does not list any RPC host.
 

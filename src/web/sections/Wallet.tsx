@@ -42,12 +42,12 @@ export function Wallet({ wallet }: { wallet: WalletState }) {
     <section className="desk wrap" id="wallet" aria-labelledby="wallet-title">
       <div className="lead">
         <h2 id="wallet-title">Send a test payment</h2>
-        <p>This browser made a throwaway wallet for it. Every request goes through Nym; if Nym is down, the payment fails and nothing goes direct.</p>
+        <p>This browser made a throwaway wallet for it. The wallet sends every request through Nym; if Nym is down, the payment fails. The faucet and explorer links open outside Nym, so those sites see your IP.</p>
       </div>
       <div className="desk-pair">
         <section className="form" aria-labelledby="form-title">
           <h3 id="form-title">From your throwaway wallet</h3>
-          <p><code>{account.address}</code> <a href={FAUCET} target="_blank" rel="noreferrer">Get free test BNB</a></p>
+          <p><code>{account.address}</code> <a href={FAUCET} target="_blank" rel="noreferrer">Get free test BNB (leaves Nym)</a></p>
           <form onSubmit={submit} noValidate>
             <label>Network<select value={chain} disabled={busy} onChange={(e) => { setChain(e.target.value as typeof chain); }}>{TESTNETS.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}</select></label>
             <label>To<input name="to" defaultValue={account.address} spellCheck={false} autoComplete="off" /></label>
@@ -58,7 +58,7 @@ export function Wallet({ wallet }: { wallet: WalletState }) {
           {(problem ?? payment) && (
             <p role="status" className="sent">
               {problem ?? payment?.status}
-              {payment?.hash && !problem && <> <a href={`${payment.explorer}/tx/${payment.hash}`} rel="noreferrer" target="_blank">View on the explorer</a></>}
+              {payment?.hash && !problem && <> <a href={`${payment.explorer}/tx/${payment.hash}`} rel="noreferrer" target="_blank">View on the explorer (leaves Nym)</a></>}
             </p>
           )}
         </section>
