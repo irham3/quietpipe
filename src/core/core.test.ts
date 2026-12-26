@@ -78,6 +78,18 @@ describe('broadcast', () => {
     expect(sends(request)).toBe(1);
   });
 
+  it('offers the same signed transaction again when the node is full', async () => {
+    vi.useFakeTimers();
+    const request = chain(vi.fn().mockRejectedValueOnce(new RpcError('txpool is full', -32003)).mockResolvedValue('0x1'));
+    const done = run(request);
+    await vi.advanceTimersByTimeAsync(5000);
+    vi.useRealTimers();
+    await expect(done).resolves.toMatchObject({ status: 'success' });
+    const raw = request.mock.calls.filter(([{ method }]) => method === 'eth_sendRawTransaction').map(([{ params }]) => params);
+    expect(raw).toHaveLength(2);
+    expect(raw[1]).toEqual(raw[0]);
+  });
+
   it('stops when the node refuses the transaction', async () => {
     await expect(run(chain(() => Promise.reject(new RpcError('insufficient funds', -32000))))).rejects.toThrow('insufficient funds');
   });

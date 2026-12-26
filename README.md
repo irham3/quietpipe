@@ -18,8 +18,8 @@ Built with:
 |---|---|---|
 | Network-flow coverage | [Every flow and its route](ROUTING-REPORT.md#1-outbound-flows), and [a run of the site in Chrome](public/site-check.json) with no direct RPC connection | Met |
 | Routing report | [ROUTING-REPORT.md](ROUTING-REPORT.md), generated from raw data | Met |
-| End to end on BNB Chain | [Reads and signing](#what-is-real) on BSC testnet over Nym | No confirmed transaction yet |
-| BNB stack | BSC testnet, BSC mainnet reads, opBNB testnet, BEP-20 calls, [local RPC endpoint](#use-it-with-metamask-rabby-or-foundry) | Partly |
+| End to end on BNB Chain | [Four confirmed transactions](#addresses-and-transactions) on BSC testnet, signed locally and sent over Nym | Met |
+| BNB stack | BSC testnet, BSC mainnet reads, opBNB testnet, WBNB wrap and BEP-20 transfer, [local RPC endpoint](#use-it-with-metamask-rabby-or-foundry) | Met |
 
 ## The problem
 
@@ -121,7 +121,7 @@ The slowest calls are mostly the first to a host, which pays for DNS, TCP and TL
 | Mixnet routing | Real: `@nymproject/mix-fetch` on the public Nym network |
 | Chain reads | Real: BSC testnet, BSC mainnet (read only), opBNB testnet |
 | Audit results | Real captures, dated in each file |
-| Sending a transaction | The code signs and broadcasts for real, and a public node has answered it over the mixnet with "insufficient funds". No transaction has been confirmed on a public network: the test wallet is unfunded. The four-transaction run was rehearsed on a local fork of BSC testnet |
+| Sending a transaction | Real, on testnet only: [four transactions](#addresses-and-transactions) were signed locally, broadcast and confirmed over the mixnet on 26 December 2026. They came from `pnpm send`, which uses the same signing and sending code as the page |
 | Wallet, mixnet and server scene | An explanation. It sends nothing. Your address in it is an example, and Nym's is the one recorded in the routing report |
 | "Mix them" demonstration | A picture of one mix node, not live packet data |
 
@@ -214,9 +214,14 @@ brand       logo mark, colour and one-colour
 
 | | |
 |---|---|
-| Test wallet used by `pnpm send` | `0x9bAdC8FC08cb7108E66Eb5758d09f207915eC0b0` (BSC testnet, unfunded) |
+| Test wallet used by `pnpm send` | `0x9bAdC8FC08cb7108E66Eb5758d09f207915eC0b0` (BSC testnet) |
 | Contracts deployed | None |
-| Transactions | None yet. BscScan links go here once the wallet is funded |
+| BNB transfer to itself | [block 150657186](https://testnet.bscscan.com/tx/0x975fbcdf97d3b969173f478d4b6796e52e890c18e2285fcf0a0cfe7b4001c6ed) |
+| Wrap BNB into WBNB | [block 150657197](https://testnet.bscscan.com/tx/0x1bc5123ba7ed9ece88be268869d7c189af0d2c1fae037fc61a7b74ac6bf45ebd) |
+| BEP-20 transfer of WBNB to itself | [block 150657209](https://testnet.bscscan.com/tx/0x4c46a1a4333397a3aa6babb926930737790fcbe457fd6c23841aa271178a0e33) |
+| Hash of the routing report's raw data | [block 150657223](https://testnet.bscscan.com/tx/0x266b16e0ed44dcb98185cc7e749f7c0a44d1ff5d5758fc781c455b7aa894f983). Its input is the SHA-256 of [public/report.json](public/report.json) |
+
+A first run that day stopped after [one transfer](https://testnet.bscscan.com/tx/0x0cc52c464c7e6709c4254f95b07f45a9a4f5df91cae7e10c7439fd1d1e7d1ea7), because the public node's transaction pool was full. The sender now offers the same signed transaction again when that happens.
 
 ## More
 

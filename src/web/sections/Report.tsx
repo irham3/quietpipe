@@ -4,10 +4,14 @@ import gsap from 'gsap';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Measurement } from '../../audit/measure';
 import { median } from '../../audit/render';
+import { DEFAULT_NETWORK } from '../../core/networks';
 import { CLEARNET_EXCEPTIONS } from '../../core/routes';
 import { REDUCED } from '../hooks';
 import { LOGOS } from '../logos';
 import type { Loaded } from '../useJson';
+
+/** Its input is the SHA-256 of public/report.json. A new report needs a new `pnpm send`. */
+const REPORT_ANCHOR = '0x266b16e0ed44dcb98185cc7e749f7c0a44d1ff5d5758fc781c455b7aa894f983';
 
 const ms = (value: number) => `${Math.round(value).toLocaleString('en-US')} ms`;
 
@@ -69,7 +73,8 @@ function Race({ data }: { data: Measurement }) {
       <p className="source">
         Median of {data.flows[0]?.mixnetMs.length ?? 0} calls each, measured {day(data.measuredAt)}. The slowest single call through Nym took {(Math.max(...data.flows.flatMap((f) => f.mixnetMs)) / 1000).toFixed(1)} s. Opening the tunnel took {(data.setupMs / 1000).toFixed(1)} s, once per visit; in a browser we have seen up to 52 s.{' '}
         {data.bypassHosts.length === 0 ? 'The socket monitor saw no connection around the tunnel.' : `The socket monitor saw direct connections to ${data.bypassHosts.join(', ')}.`}{' '}
-        <a href="https://github.com/irham3/quietpipe/blob/main/ROUTING-REPORT.md">Read the full routing report</a>
+        <a href="https://github.com/irham3/quietpipe/blob/main/ROUTING-REPORT.md">Read the full routing report</a>.{' '}
+        The hash of its raw data is <a href={`${DEFAULT_NETWORK.explorer}/tx/${REPORT_ANCHOR}`}>recorded on BSC testnet</a>, sent through Nym
       </p>
     </>
   );
