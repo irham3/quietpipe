@@ -1,125 +1,141 @@
-import { CaretDownIcon, CheckIcon, PauseIcon, PlayIcon } from '@phosphor-icons/react';
-import * as Select from '@radix-ui/react-select';
+import { CaretDownIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useRef, useState } from 'react';
-import { EXIT_IP, FLOWS, ms, RUN_FACTS, type TimedCall, YOUR_IP } from '../data';
-import { REDUCED } from '../hooks';
+import { type SyntheticEvent, useEffect, useState } from 'react';
+import { getAddress, isAddress } from 'viem';
+import { DEFAULT_NETWORK, NETWORKS } from '../../core/networks';
+import { FLOWS, ms, YOUR_IP } from '../data';
 import { LOGOS } from '../logos';
+import { useNet } from '../net';
+import sample from '../sample.json';
+import { type Exchange, field, type Lookup, type WalletState } from '../wallet';
+import { Choice } from './Choice';
 import { type HeroRoute, HeroStage } from './HeroStage';
 
 const ROUTES = [{ value: 'nym', text: 'through Nym' }, { value: 'direct', text: 'directly' }] as const;
-const ROWS = 7;
+const CHAINS = NETWORKS.map(({ id, name }) => ({ value: id, text: name }));
+/** A lookup recorded on this page, shown until the visitor runs one. */
+const SAMPLE: Lookup = { run: 0, network: DEFAULT_NETWORK, address: getAddress(sample.address), ip: sample.ip, exchanges: sample.exchanges };
 
-interface Row { id: number; flow: TimedCall; route: HeroRoute; took: number }
-
-/** Replays the recorded calls in turn. The first sample of each flow is skipped. */
-function replay(id: number, route: HeroRoute): Row[] {
-  const flow = FLOWS[id % FLOWS.length];
-  if (!flow) return [];
-  const samples = route === 'nym' ? flow.mixnetMs : flow.directMs;
-  const took = samples[1 + (Math.floor(id / FLOWS.length) % (samples.length - 1))] ?? 0;
-  return [{ id, flow, route, took }];
+function took({ label, sentAt, gotAt }: Exchange, route: HeroRoute): string {
+  // This page cannot send directly, so those times are medians of our measured run.
+  if (route === 'direct') return ms(FLOWS.find((flow) => flow.label === label)?.direct ?? 0);
+  return gotAt === undefined ? '' : ms(gotAt - sentAt);
 }
 
-function LogRow({ row, open, onToggle }: { row: Row; open: boolean; onToggle: () => void }) {
-  const { flow, route, took } = row;
+function LogRow({ exchange, host, route, ip, open, onToggle }: { exchange: Exchange; host: string; route: HeroRoute; ip: string; open: boolean; onToggle: () => void }) {
+  const method = /"method":"([^"]+)"/.exec(exchange.request)?.[1];
   return (
-    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3 }}>
+    <motion.li initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
       <button type="button" className="row" aria-expanded={open} onClick={onToggle}>
-        <span><b>{flow.name}</b><code>{flow.method}</code></span>
-        <span>{flow.host}</span>
-        <span><i className={route}>{route === 'nym' ? EXIT_IP : YOUR_IP}</i></span>
-        <span>{ms(took)}</span>
+        <span><b>{exchange.label.replace(' (BEP-20)', '')}</b><code>{method}</code></span>
+        <span>{host}</span>
+        <span><i className={route}>{ip}</i></span>
+        <span>{exchange.value ?? 'Waiting'}</span>
+        <span>{took(exchange, route)}</span>
         <CaretDownIcon weight="bold" size={14} aria-hidden="true" />
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div className="read" initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.28 }}>
-            <pre>{`{ "method": "${flow.method}", "params": ${flow.params} }`}</pre>
-            <p>The server still reads this to answer it. {route === 'nym' ? 'It arrived from Nym’s IP address' : 'It arrived from your IP address'}</p>
+          <motion.div className="read" initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.25 }}>
+            <dl>
+              <dt>The server reads</dt><dd><code>{exchange.request}</code></dd>
+              {exchange.response && <><dt>It answers</dt><dd><code>{exchange.response.slice(0, 400)}</code></dd></>}
+            </dl>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </motion.li>
   );
 }
 
-function RouteSelect({ route, onChoose }: { route: HeroRoute; onChoose: (route: HeroRoute) => void }) {
-  return (
-    <Select.Root value={route} onValueChange={(value) => { onChoose(value === 'direct' ? 'direct' : 'nym'); }}>
-      <Select.Trigger className={`word ${route}`} aria-label="Route"><Select.Value /><CaretDownIcon weight="bold" size={16} aria-hidden="true" /></Select.Trigger>
-      <Select.Portal>
-        <Select.Content className="menu" position="popper" sideOffset={6}>
-          <Select.Viewport>
-            {ROUTES.map(({ value, text }) => (
-              <Select.Item key={value} value={value}>
-                <Select.ItemText>{text}</Select.ItemText>
-                <Select.ItemIndicator><CheckIcon weight="bold" size={15} /></Select.ItemIndicator>
-              </Select.Item>
-            ))}
-          </Select.Viewport>
-        </Select.Content>
-      </Select.Portal>
-    </Select.Root>
-  );
+function Seconds() {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => { setSeconds((s) => s + 1); }, 1000);
+    return () => { window.clearInterval(timer); };
+  }, []);
+  return <>{seconds} s</>;
 }
 
-export function Hero() {
-  const panel = useRef<HTMLDivElement>(null);
+function Status({ wallet, route }: { wallet: WalletState; route: HeroRoute }) {
+  const { tunnel } = useNet();
+  if (wallet.quiet) return 'The Nym route went silent. Nothing was sent around it.';
+  if (tunnel.status === 'failed') return `No route: ${tunnel.error}`;
+  if (route === 'direct') return wallet.ownIp ? 'Example with your real IP' : <>Example. <button type="button" onClick={() => void wallet.revealOwnIp()}>Ask ipify.org for my IP</button></>;
+  if (tunnel.status === 'starting') return <>Opening a Nym route, <Seconds />. Usually 15 to 52 s</>;
+  if (wallet.lookup) return tunnel.status === 'up' ? `Live. Route opened in ${(tunnel.setupMs / 1000).toFixed(1)} s` : '';
+  const block = SAMPLE.exchanges[0]?.value ?? '';
+  return <>Sample from block <a href={`${DEFAULT_NETWORK.explorer}/block/${block.replaceAll(',', '')}`} target="_blank" rel="noreferrer">{block}</a></>;
+}
+
+export function Hero({ wallet }: { wallet: WalletState }) {
+  const { tunnel } = useNet();
   const [route, setRoute] = useState<HeroRoute>('nym');
-  const [rows, setRows] = useState<Row[]>(() => [5, 4, 3, 2, 1, 0].flatMap((id) => replay(id, 'nym')));
-  const [paused, setPaused] = useState(REDUCED);
-  const [open, setOpen] = useState<number>();
-  const [drawable, setDrawable] = useState(true);
+  const [chain, setChain] = useState(DEFAULT_NETWORK.id);
+  const [open, setOpen] = useState<string>();
+  const [wrong, setWrong] = useState(false);
+  const { lookup = SAMPLE, busy, quiet } = wallet;
   const hidden = route === 'nym';
+  const own = wallet.ownIp ?? YOUR_IP;
+  const seen = hidden ? (lookup.ip ?? 'Nym exit') : own;
+  const stuck = tunnel.status === 'failed' || quiet;
 
-  const log = (arrived: HeroRoute) => {
-    setRows((shown) => [...replay((shown[0]?.id ?? -1) + 1, arrived), ...shown].slice(0, ROWS));
-  };
-  const choose = (next: HeroRoute) => {
-    setRoute(next);
-    // Nothing travels while the scene is paused, so show the result at once.
-    if (paused) log(next);
-  };
+  function submit(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const address = field(new FormData(event.currentTarget), 'address');
+    const valid = isAddress(address);
+    setWrong(!valid);
+    if (!valid) return;
+    setRoute('nym');
+    setOpen(undefined);
+    void wallet.look(NETWORKS.find(({ id }) => id === chain) ?? DEFAULT_NETWORK, address);
+  }
 
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="wrap intro">
         <h1 id="hero-title">Hide your IP from BNB&nbsp;Chain servers</h1>
-        <p>Every balance check and payment tells a server your IP address. Quietpipe is a testnet wallet that sends them through the Nym mixnet, so the server sees Nym’s address instead</p>
+        <p>Every balance check and payment tells a server your IP address. Quietpipe sends them through the Nym mixnet, so the server sees Nym’s address instead.</p>
       </div>
-      <HeroStage route={route} paused={paused} drawable={drawable} panel={panel} onArrive={log} onFail={() => { setDrawable(false); setPaused(true); }} />
+      <div className="rig">
+      {/* A capsule leaves with the first request of each lookup. */}
+      <HeroStage route={route} trip={lookup.exchanges.length ? lookup.run : lookup.run - 1} />
+      <div className="wrap ends">
+        <p><span>Your wallet</span><code>{own}</code></p>
+        <p className="mid"><span><img src={LOGOS.nym} alt="" width="18" height="18" />{hidden ? 'Nym mixnet' : 'Nym, skipped'}</span></p>
+        <p><span><img src={LOGOS.bnb} alt="" width="18" height="18" />BNB Chain server sees</span><code className={route}>{seen}</code></p>
+      </div>
       <div className="wrap">
-        <div className="log" ref={panel}>
-          <div className="ends">
-            <span>Your wallet</span>
-            <span className="mid"><img src={LOGOS.nym} alt="" width="20" height="20" />{hidden ? 'Nym mixnet' : 'Nym, skipped'}</span>
-            <span><img src={LOGOS.bnb} alt="" width="20" height="20" />BNB Chain server</span>
-          </div>
+        <div className="log">
           <div className="ask">
-            <div className="say">Send my requests <RouteSelect route={route} onChoose={choose} /></div>
+            <div className="say">Send my requests <Choice name="Route" className={`word ${route}`} value={route} options={ROUTES} onChoose={setRoute} /></div>
             <div className="answer" role="status">
               <AnimatePresence mode="popLayout" initial={false}>
-                <motion.div key={route} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -14 }} transition={{ duration: 0.26 }}>
+                <motion.div key={route} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.22 }}>
                   <b>{hidden ? 'Your IP stays hidden' : 'The server sees your IP'}</b>
-                  <span>{hidden ? 'The server gets Nym’s address' : 'Faster, but it can tie your wallet to where you are'}</span>
+                  <span>{hidden ? 'The address you look up does not' : 'It can tie the wallet to where you are'}</span>
                 </motion.div>
               </AnimatePresence>
             </div>
           </div>
-          <div className="rows">
-            <div className="row head">
-              <span>Request</span><span>Server</span><span>IP the server sees</span><span>Time</span>
-              <button type="button" hidden={!drawable} onClick={() => { setPaused(!paused); }}>
-                {paused ? <PlayIcon weight="fill" aria-hidden="true" /> : <PauseIcon weight="fill" aria-hidden="true" />}{paused ? 'Play' : 'Pause'}
-              </button>
-            </div>
-            <AnimatePresence initial={false}>
-              {rows.map((row) => <LogRow key={row.id} row={row} open={open === row.id} onToggle={() => { setOpen(open === row.id ? undefined : row.id); setPaused(true); }} />)}
-            </AnimatePresence>
-          </div>
+          <form className="find" onSubmit={submit} noValidate>
+            <input name="address" aria-label="Wallet address" defaultValue={SAMPLE.address} spellCheck={false} autoComplete="off" aria-invalid={wrong} aria-describedby="find-status" />
+            <Choice name="Network" className="chain" value={chain} options={CHAINS} onChoose={setChain} />
+            {stuck
+              ? <button type="button" className="solid" onClick={() => { location.reload(); }}>Reload for a new route</button>
+              : <button type="submit" className="solid" disabled={busy}>Look up</button>}
+            <p className="state" role="status" id="find-status">{wrong ? 'Not an address. It is 0x and 40 characters.' : <Status wallet={wallet} route={route} />}</p>
+          </form>
+          <div className="row head" aria-hidden="true"><span>Request</span><span>Server</span><span>IP the server sees</span><span>Answer</span><span>Time</span></div>
+          <ol className="rows" aria-label="Requests">
+            {lookup.exchanges.map((exchange) => (
+              <LogRow key={`${lookup.address} ${exchange.label}`} exchange={exchange} host={new URL(lookup.network.rpcUrl).host} route={route} ip={seen} open={open === exchange.label} onToggle={() => { setOpen(open === exchange.label ? undefined : exchange.label); }} />
+            ))}
+            {lookup.exchanges.length === 0 && <li className="none">{stuck ? 'Nothing was sent' : lookup.ip ? 'Asking the server' : 'The first request leaves when the route opens'}</li>}
+          </ol>
         </div>
-        <p className="note">A replay of our test run on {RUN_FACTS.day}. Your address is an example</p>
+        {!wallet.ownIp && <p className="note">Your own IP is shown as an example, {YOUR_IP}</p>}
+      </div>
       </div>
     </section>
   );

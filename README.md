@@ -2,38 +2,71 @@
 
 # <img src="public/favicon.svg" alt="" width="32" height="32"> Quietpipe
 
-Quietpipe shows which servers learn your IP and wallet address when you use a BNB Chain app, and routes a wallet's RPC traffic through the Nym mixnet so the RPC server cannot see your IP.
+Quietpipe hides your IP address from BNB Chain servers. It sends a wallet's requests through the Nym mixnet, and shows which servers learn your IP when you open a BNB app.
 
 [![MIT license](https://img.shields.io/badge/license-MIT-0a6656)](LICENSE)
 
-**[Open the app](https://quietpipe.pages.dev)** · [Routing report](ROUTING-REPORT.md) · [Requirements](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: recorded, not uploaded yet
+## Use it
 
-Built for the Nym track of the BNB Chain Privacy Hackathon.
+**[Open quietpipe.pages.dev](https://quietpipe.pages.dev)**, paste any address and press "Look up". You need no wallet, account or funds. The page opens a Nym route, usually in 15 to 52 seconds, then shows the balances and the IP the server saw. The same page can send a test payment from a throwaway wallet.
 
-Built with:
+### In your own wallet
 
-<a href="https://www.bnbchain.org"><picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/partners/bnb-chain-logo.svg"><img src="public/brand/partners/bnb-chain-logo-black.svg" alt="BNB Chain" height="28"></picture></a> &nbsp;&nbsp;&nbsp; <a href="https://nym.com"><img src="public/brand/partners/nym-icon-green.svg" alt="" height="28" align="top"> Nym mixnet</a>
+One line installs a small program on macOS, Linux or WSL. You don't need Node.js, and the download is checked against its SHA-256 checksum.
 
-| Judged on | Evidence | State |
-|---|---|---|
-| Network-flow coverage | [Every flow and its route](ROUTING-REPORT.md#1-outbound-flows), and [a run of the site in Chrome](public/site-check.json) with no direct RPC connection | Met |
-| Routing report | [ROUTING-REPORT.md](ROUTING-REPORT.md), generated from raw data | Met |
-| End to end on BNB Chain | [Four confirmed transactions](#addresses-and-transactions) on BSC testnet, signed locally and sent over Nym | Met |
-| BNB stack | BSC testnet, BSC mainnet reads, opBNB testnet, WBNB wrap and BEP-20 transfer, [local RPC endpoint](#use-it-with-metamask-rabby-or-foundry) | Met |
+```bash
+curl -fsSL https://github.com/irham3/quietpipe/releases/latest/download/install.sh | sh
+```
+
+```bash
+quietpipe proxy bsc
+```
+
+When it says "Ready", add `http://127.0.0.1:8545` as a network in MetaMask or Rabby, or pass it to Foundry:
+
+```bash
+cast block-number --rpc-url http://127.0.0.1:8545
+```
+
+If a Nym route goes silent, the proxy opens another one. It never sends a request directly. It was tried with `cast` and `curl`, and not yet inside a wallet extension.
+
+### In your own code
+
+```bash
+npm install @nymproject/mix-fetch viem
+```
+
+```ts
+import { mixFetch, setupMixTunnel } from '@nymproject/mix-fetch';
+import { createPublicClient, http } from 'viem';
+import { bsc } from 'viem/chains';
+
+await setupMixTunnel();
+const client = createPublicClient({
+  chain: bsc,
+  transport: http('https://bsc-rpc.publicnode.com', {
+    fetchFn: mixFetch,
+    retryCount: 0,
+    timeout: 60_000,
+  }),
+});
+```
+
+### Check an app
+
+```bash
+quietpipe check https://pancakeswap.finance
+```
+
+It opens the app in your Google Chrome with an empty wallet and lists every server that gets your IP, and which ones also get the address. This visit does not go through Nym.
+
+The [docs](https://quietpipe.pages.dev/docs) cover wallet settings, updates, removal and troubleshooting.
 
 ## The problem
 
 Opening a dApp sends requests to many servers, and each one sees your IP address. Some also receive your wallet address, which ties an onchain history to a network location. On 20 December 2026, one visit to PancakeSwap with an empty test wallet reached 25 other hosts, and 4 of them received the address: 3 run by PancakeSwap itself and 1 by Sentry, an error tracker. Nine BNB apps were audited on 20 and 23 December 2026. Seven of them read the test wallet, and in each of those seven visits at least one host on another domain received the address. The captures are in [public/audits](public/audits), and [ROUTING-REPORT.md §5](ROUTING-REPORT.md#5-what-bnb-dapps-send-today) lists the hosts.
 
 ![One visit to PancakeSwap shows your IP address to 25 other servers, and 4 of them also got the wallet address](docs/servers.png)
-
-## Try it
-
-Open https://quietpipe.pages.dev. No extension or funds needed.
-
-1. Press "Connect and read balances". BSC testnet balance, nonce, gas price and a BEP-20 balance arrive through the mixnet. The first tunnel takes a few seconds.
-2. Press "Compare my two IPs" to see the two IP addresses a server would get.
-3. Press "Try to skip Nym", under Tools, to watch a direct request get refused.
 
 ## What an observer sees
 
@@ -107,7 +140,7 @@ The slowest calls are mostly the first to a host, which pays for DNS, TCP and TL
 
 - The RPC still reads your request and the address in it. It does not see your IP.
 - This is network privacy only. Onchain activity stays public.
-- A page cannot reroute a browser extension wallet. Quietpipe signs in the page, or the wallet can use the [local proxy](#use-it-with-metamask-rabby-or-foundry). The proxy covers RPC calls only: the wallet's own price, token and phishing-list requests still go out directly.
+- A page cannot reroute a browser extension wallet. Use the [local proxy](#in-your-own-wallet) for those. The proxy covers RPC calls only: the wallet's own price, token and phishing-list requests still go out directly.
 - Opening a transaction in a block explorer leaves the mixnet. The wallet reads the receipt over Nym and shows it, so the link is optional.
 - `connect-src` has to allow `wss:` because gateway names are only known at run time.
 - The audit covers one visit with no signing. It does not decode compressed or encrypted request bodies, and judges "other host" by the last two DNS labels.
@@ -122,10 +155,42 @@ The slowest calls are mostly the first to a host, which pays for DNS, TCP and TL
 | Chain reads | Real: BSC testnet, BSC mainnet (read only), opBNB testnet |
 | Audit results | Real captures, dated in each file |
 | Sending a transaction | Real, on testnet only: [four transactions](#addresses-and-transactions) were signed locally, broadcast and confirmed over the mixnet on 26 December 2026. They came from `pnpm send`, which uses the same signing and sending code as the page |
-| Tube scenes | An explanation. They send nothing. Your address in them is an example, and Nym's is the one recorded in the routing report |
-| Request log on the first screen | A replay of the calls in [report.json](public/report.json), with their recorded times |
+| Tube pictures | An explanation, rendered in Blender. The capsules on them send nothing. "Your IP" beside them is an example address |
+| Rows on the first screen | A lookup recorded on the site, marked "Sample" with its block, until you run your own |
 
-## Run it
+## Addresses and transactions
+
+| | |
+|---|---|
+| Test wallet used by `pnpm send` | `0x9bAdC8FC08cb7108E66Eb5758d09f207915eC0b0` (BSC testnet) |
+| Contracts deployed | None |
+| BNB transfer to itself | [block 150657186](https://testnet.bscscan.com/tx/0x975fbcdf97d3b969173f478d4b6796e52e890c18e2285fcf0a0cfe7b4001c6ed) |
+| Wrap BNB into WBNB | [block 150657197](https://testnet.bscscan.com/tx/0x1bc5123ba7ed9ece88be268869d7c189af0d2c1fae037fc61a7b74ac6bf45ebd) |
+| BEP-20 transfer of WBNB to itself | [block 150657209](https://testnet.bscscan.com/tx/0x4c46a1a4333397a3aa6babb926930737790fcbe457fd6c23841aa271178a0e33) |
+| Hash of the routing report's raw data | [block 150657223](https://testnet.bscscan.com/tx/0x266b16e0ed44dcb98185cc7e749f7c0a44d1ff5d5758fc781c455b7aa894f983). Its input is the SHA-256 of [public/report.json](public/report.json) |
+
+A first run that day stopped after [one transfer](https://testnet.bscscan.com/tx/0x0cc52c464c7e6709c4254f95b07f45a9a4f5df91cae7e10c7439fd1d1e7d1ea7), because the public node's transaction pool was full. The sender now offers the same signed transaction again when that happens.
+
+## For the hackathon
+
+Built for the Nym track of the BNB Chain Privacy Hackathon. [Routing report](ROUTING-REPORT.md), [requirements](docs/submission.md), [threat model](THREAT-MODEL.md). The demo video is recorded and not uploaded yet.
+
+Built with:
+
+<a href="https://www.bnbchain.org"><picture><source media="(prefers-color-scheme: dark)" srcset="public/brand/partners/bnb-chain-logo.svg"><img src="public/brand/partners/bnb-chain-logo-black.svg" alt="BNB Chain" height="28"></picture></a> &nbsp;&nbsp;&nbsp; <a href="https://nym.com"><img src="public/brand/partners/nym-icon-green.svg" alt="" height="28" align="top"> Nym mixnet</a>
+
+| Judged on | Evidence | State |
+|---|---|---|
+| Network-flow coverage | [Every flow and its route](ROUTING-REPORT.md#1-outbound-flows), and [a run of the site in Chrome](public/site-check.json) with no direct RPC connection | Met |
+| Routing report | [ROUTING-REPORT.md](ROUTING-REPORT.md), generated from raw data | Met |
+| End to end on BNB Chain | [Four confirmed transactions](#addresses-and-transactions) on BSC testnet, signed locally and sent over Nym | Met |
+| BNB stack | BSC testnet, BSC mainnet reads, opBNB testnet, WBNB wrap and BEP-20 transfer, [local RPC endpoint](#in-your-own-wallet) | Met |
+
+## More
+
+[Security](SECURITY.md), [threat model](THREAT-MODEL.md), [design references](docs/design-references.md)
+
+## Contributing
 
 Needs Node 22.17 or later, pnpm, and Google Chrome for the audit.
 
@@ -143,7 +208,11 @@ pnpm preview
 
 The Content Security Policy is added in the production build, so test the bypass guard there.
 
-Audit any dApp:
+Run the command line from source:
+
+```bash
+pnpm proxy bsc-testnet
+```
 
 ```bash
 pnpm leaks https://pancakeswap.finance
@@ -167,65 +236,26 @@ Regenerate the routing report from a live run, about five minutes:
 pnpm report
 ```
 
-## Use it with MetaMask, Rabby or Foundry
+Build the release files and test the installer from an empty folder:
 
 ```bash
-pnpm proxy bsc-testnet
+pnpm release
 ```
 
-This opens `http://127.0.0.1:8545`, an RPC URL whose only way out is the mixnet. Add it as a custom network, or pass it to `cast --rpc-url`. `bsc` and `opbnb-testnet` work too. If the tunnel fails, the call fails. Web pages are refused, so a site you visit cannot use the port, and only the request body goes upstream.
+That fills `release/` with the archive, `SHA256SUMS` and `install.sh`. A maintainer publishes them with `gh release create v0.1.0 release/*`.
 
-Checked with `cast` and `curl`. Not yet checked inside a wallet extension. This is Foundry reading BNB Smart Chain through `pnpm proxy bsc` on 23 December 2026:
-
-```console
-$ cast chain-id
-56
-$ cast block-number
-141059902
-$ cast call 0x10ED43C718714eb63d5aA57B78B54704E256024E "getAmountsOut(uint256,address[])(uint256[])" 1000000000000000000 "[0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c,0x55d398326f99059fF775485246999027B3197955]"
-[1000000000000000000 [1e18], 448694602725492275734 [4.486e20]]
-```
-
-The last call asks the PancakeSwap router what 1 WBNB is worth in USDT. The first call took 6.6 s and the others 0.6 to 5 s. An attempt just before it found no Nym route and stopped without sending anything.
-
-## Use the transport in your app
-
-```ts
-import { mixFetch } from '@nymproject/mix-fetch';
-import { createPublicClient, custom } from 'viem';
-import { bscTestnet } from 'viem/chains';
-import { createRpc } from './src/core/rpc';
-
-const request = createRpc({ url: 'https://bsc-testnet-rpc.publicnode.com', send: mixFetch });
-const client = createPublicClient({ chain: bscTestnet, transport: custom({ request }, { retryCount: 0 }) });
-```
-
-## Layout
+### Layout
 
 ```
 src/core    transport, broadcast, guard, leak classifier (unit tested)
-src/proxy   local RPC endpoint for other wallets
-src/audit   audit CLI and routing report
-src/web     wallet and proof UI
+src/cli     the quietpipe command
+src/proxy   request handling of the local RPC endpoint
+src/audit   app check, routing report and site check
+src/web     the site and its docs
+scripts     release build, installer and its test
+scene       Blender source of the pictures
 brand       logo mark, colour and one-colour
 ```
-
-## Addresses and transactions
-
-| | |
-|---|---|
-| Test wallet used by `pnpm send` | `0x9bAdC8FC08cb7108E66Eb5758d09f207915eC0b0` (BSC testnet) |
-| Contracts deployed | None |
-| BNB transfer to itself | [block 150657186](https://testnet.bscscan.com/tx/0x975fbcdf97d3b969173f478d4b6796e52e890c18e2285fcf0a0cfe7b4001c6ed) |
-| Wrap BNB into WBNB | [block 150657197](https://testnet.bscscan.com/tx/0x1bc5123ba7ed9ece88be268869d7c189af0d2c1fae037fc61a7b74ac6bf45ebd) |
-| BEP-20 transfer of WBNB to itself | [block 150657209](https://testnet.bscscan.com/tx/0x4c46a1a4333397a3aa6babb926930737790fcbe457fd6c23841aa271178a0e33) |
-| Hash of the routing report's raw data | [block 150657223](https://testnet.bscscan.com/tx/0x266b16e0ed44dcb98185cc7e749f7c0a44d1ff5d5758fc781c455b7aa894f983). Its input is the SHA-256 of [public/report.json](public/report.json) |
-
-A first run that day stopped after [one transfer](https://testnet.bscscan.com/tx/0x0cc52c464c7e6709c4254f95b07f45a9a4f5df91cae7e10c7439fd1d1e7d1ea7), because the public node's transaction pool was full. The sender now offers the same signed transaction again when that happens.
-
-## More
-
-[Security](SECURITY.md) · [Threat model](THREAT-MODEL.md) · [Design references](docs/design-references.md)
 
 ## License
 

@@ -22,6 +22,7 @@ The numbers come from that run; edit the code and regenerate, not this file.
 | Entry gateway | a Nym gateway (wss) | clearnet | Carries the mixnet packets. The gateway sees your IP, not your destinations. |
 | Direct IP baseline | api.ipify.org | clearnet | Only when you press compare: the control half of the source-IP check. |
 | Block explorer link | BscScan or opBNBScan | clearnet | Only when you open the link. The receipt itself is read over the mixnet and shown in the page. |
+| Testnet faucet link | www.bnbchain.org | clearnet | Only when you open the link. The faucet sees your IP and the address you ask it to fund. |
 
 The report script also sends the direct half of each latency pair over clearnet, on purpose. The web wallet has no such path: its Content Security Policy does not list any RPC host.
 
@@ -50,12 +51,11 @@ Limits: it allows the tunnel hosts after setup, and does not see reused sockets,
 
 **Browser** (the web wallet): a `fetch` guard rejects any direct request to a routed host, and `connect-src` leaves every RPC host out, so the browser itself blocks a direct call. Press "Try to skip Nym" in the app to see both. Limits: neither layer covers cross-origin iframes or a browser extension's own traffic; this app loads neither.
 
-**Browser, observed**: `pnpm check-site` used the production build in Chrome 159.0.8154.113 on 2026-12-26T08:13:02.131Z. The wallet sent 12 RPC requests for reads and one payment attempt. The payment from the empty account ended with: "The total cost (gas * gas fee + value) of executing this transaction exceeds the balance of the account." The script then read Chrome's own network log, which also covers workers. As a control, it checked that the log does contain the Nym topology host.
+**Browser, observed**: `pnpm check-site` used the production build in Chrome 159.0.8154.113 on 2026-12-26T13:16:11.608Z. The wallet sent 7 RPC requests for reads and one payment attempt. The payment from the empty account ended with: "Not sent. This wallet has no test BNB yet." The script then read Chrome's own network log, which also covers workers. As a control, it checked that the log does contain the Nym topology host.
 
 | Host the page connected to |
 | --- |
-| nym-exit.ch-11.spectredao.net:9001 (wss) |
-| nym-exit.nl-4.silentriver.foo:9001 (wss) |
+| gw-de-02.nym.aethergate.org:9001 (wss) |
 | validator.nymtech.net |
 
 Result: PASS, no RPC host appears anywhere in the browser network log. Raw data: [public/site-check.json](public/site-check.json).

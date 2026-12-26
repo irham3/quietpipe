@@ -1,141 +1,88 @@
-import { type RefObject, useEffect, useEffectEvent, useRef } from 'react';
-import { EXIT_IP, YOUR_IP } from '../data';
-import { animateOnScreen, REDUCED } from '../hooks';
-import type { HeroLayout, HeroScene } from '../scene/hero-scene';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { useEffect, useRef } from 'react';
+import { REDUCED } from '../hooks';
+import { HERO, PLATE_WIDTH } from '../scene/rig';
 
-export type HeroRoute = 'nym' | 'direct';
+const ROUTES = ['nym', 'direct'] as const;
+export type HeroRoute = (typeof ROUTES)[number];
 
-const TRAVEL_SECONDS = { nym: 3.4, direct: 1.9 };
-const REST_SECONDS = 0.55;
-/** Where a paused capsule waits: past the mixer, so its label shows the result. */
-const PAUSED_AT = 0.8;
+const FRAMES = Array.from({ length: HERO.frames }, (_, i) => `./scene/turn/${String(i).padStart(2, '0')}.webp`);
 
-interface Props {
-  route: HeroRoute;
-  paused: boolean;
-  /** False when the browser cannot draw the scene. */
-  drawable: boolean;
-  /** The request log that the tube runs across. */
-  panel: RefObject<HTMLDivElement | null>;
-  onArrive: (route: HeroRoute) => void;
-  onFail: () => void;
+/** Fetches the turning mixer once the page itself has loaded. */
+async function loadFrames(): Promise<ImageBitmap[]> {
+  return Promise.all(FRAMES.map(async (path) => createImageBitmap(await (await fetch(path)).blob())));
 }
 
-function measure(box: HTMLElement, panel: HTMLElement): HeroLayout {
-  const width = box.clientWidth;
-  const height = box.clientHeight;
-  const small = width < 700;
-  const { left, right, width: span } = panel.getBoundingClientRect();
-  return {
-    width,
-    height,
-    axis: height / 2,
-    tubeRadius: Math.min(small ? 24 : 40, height * 0.11),
-    mixerRadius: Math.min(small ? 54 : 98, height * 0.3),
-    mixerLength: small ? 74 : Math.min(220, height * 0.6),
-    mixerAt: small ? width / 2 : left + span * 0.56,
-    from: left + (small ? 52 : 90),
-    to: right - (small ? 50 : 70),
-    clamps: small ? [] : [left + 132, left + span * (width < 1000 ? 0.71 : 0.75)],
-  };
-}
-
-/** The tube across the first screen. It only illustrates; nothing is sent. */
-export function HeroStage({ route, paused, drawable, panel, onArrive, onFail }: Props) {
+/**
+ * The tube behind the log. Everything stands still until `trip` changes; then
+ * one capsule travels to the server and stays there.
+ */
+export function HeroStage({ route, trip }: { route: HeroRoute; trip: number }) {
   const box = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const tag = useRef<HTMLDivElement>(null);
-  const address = useRef<HTMLElement>(null);
-  const current = useEffectEvent(() => ({ route, paused }));
-  const arrive = useEffectEvent(onArrive);
-  const fail = useEffectEvent(onFail);
+  const capsule = useRef<HTMLImageElement>(null);
+  const turning = useRef<HTMLCanvasElement>(null);
+  const frames = useRef<ImageBitmap[]>([]);
 
   useEffect(() => {
-    const stage = box.current;
-    const surface = canvas.current;
-    let stop: (() => void) | undefined;
+    if (REDUCED) return;
     let live = true;
+    void loadFrames().then((loaded) => { if (live) frames.current = loaded; }, () => { /* The capsule then passes a still mixer. */ });
+    return () => { live = false; };
+  }, []);
 
-    const start = (scene: HeroScene, node: HTMLElement, log: HTMLElement) => {
-      let layout = measure(node, log);
-      let sending = current().route;
-      let progress = 0;
-      let rest = 0;
-      let mixing = 1;
-      let turn = 0;
-      let time = 0;
+  useGSAP(() => {
+    const stage = box.current;
+    const own = capsule.current;
+    const pen = turning.current?.getContext('2d');
+    if (!stage || !own || !pen) return;
+    // Distances from the mixer, in pixels of the full-size picture.
+    const style = getComputedStyle(stage);
+    const start = parseFloat(style.getPropertyValue('--from'));
+    const end = parseFloat(style.getPropertyValue('--to'));
+    const nym = route === 'nym';
+    const at = { x: end };
+    const { reach } = HERO;
 
-      const advance = (seconds: number) => {
-        const now = current();
-        if (now.route !== sending) {
-          sending = now.route;
-          progress = 0;
-          rest = 0;
-        }
-        mixing += (Number(sending === 'nym') - mixing) * (REDUCED ? 1 : 1 - Math.exp(-seconds * 7));
-        if (now.paused) {
-          if (progress === 0) progress = PAUSED_AT;
-          return;
-        }
-        time += seconds;
-        turn += seconds * 1.5 * mixing;
-        if (rest > 0) {
-          rest -= seconds;
-          if (rest <= 0) progress = 0;
-          return;
-        }
-        progress = Math.min(1, progress + seconds / TRAVEL_SECONDS[sending]);
-        if (progress === 1) {
-          rest = REST_SECONDS;
-          arrive(sending);
-        }
-      };
-
-      const label = (x: number, inside: boolean) => {
-        const node = tag.current;
-        if (!node || !address.current) return;
-        const { width, axis, tubeRadius, mixerAt, mixerLength } = layout;
-        const routed = sending === 'nym' && x > mixerAt;
-        const ip = routed ? EXIT_IP : YOUR_IP;
-        if (address.current.textContent !== ip) address.current.textContent = ip;
-        node.dataset.routed = String(routed);
-        const half = node.offsetWidth / 2;
-        const left = Math.min(Math.max(x, half + 14), width - half - 14) - half;
-        node.style.transform = `translate(${left}px, ${axis - tubeRadius * 1.65 - node.offsetHeight}px)`;
-        const overMixer = mixing > 0.5 && Math.abs(x - mixerAt) < mixerLength / 2 + half + 26;
-        node.style.opacity = rest > 0 || inside || overMixer ? '0' : '1';
-      };
-
-      const unwatch = animateOnScreen(node, {
-        resize: () => {
-          layout = measure(node, log);
-          scene.layout(layout);
-        },
-        draw: (_, seconds) => {
-          advance(seconds);
-          const { x, inside } = scene.draw({ progress, routed: sending === 'nym', mixing, turn, visible: rest <= 0, time });
-          label(x, inside);
-        },
-      });
-      return () => {
-        unwatch();
-        scene.dispose();
-      };
+    const place = () => {
+      own.style.transform = `translateX(${at.x}px)`;
+      // Inside the mixer the turning picture shows the capsule instead, at the same place.
+      const nose = HERO.capsuleWidth / 2;
+      const hiddenRight = Math.max(0, at.x + nose + HERO.window);
+      const hiddenLeft = Math.max(0, HERO.window - at.x + nose);
+      own.style.clipPath = nym ? (at.x < 0 ? `inset(0 ${hiddenRight}px 0 0)` : `inset(0 0 0 ${hiddenLeft}px)`) : 'none';
+      const { width, height } = pen.canvas;
+      const image = frames.current[Math.round(((at.x + reach) / (2 * reach)) * (HERO.frames - 1))];
+      if (nym && image && Math.abs(at.x) < reach) pen.drawImage(image, 0, 0, width, height);
+      else pen.clearRect(0, 0, width, height);
     };
+    place();
+    if (REDUCED) return;
 
-    void import('../scene/hero-scene').then(({ createHeroScene }) => {
-      if (live && stage && surface && panel.current) stop = start(createHeroScene(surface), stage, panel.current);
-    }).catch(() => { if (live) fail(); });
-    return () => {
-      live = false;
-      stop?.();
-    };
-  }, [panel]);
+    const line = gsap.timeline({ onUpdate: place });
+    if (!nym) {
+      line.fromTo(at, { x: start }, { x: end, duration: 1.5, ease: 'power2.inOut' });
+      return;
+    }
+    // It arrives fast, slows to the mixer's pace, and leaves at that pace.
+    const pace = (2 * reach) / 1.4;
+    const arrive = 0.95;
+    const slowing = 1 - (pace * arrive) / (-reach - start);
+    line.fromTo(at, { x: start }, { x: -reach, duration: arrive, ease: (p: number) => p * (1 + slowing * (1 - p)) });
+    line.to(at, { x: reach, duration: 1.4, ease: 'none' });
+    line.to(at, { x: end, duration: (2 * (end - reach)) / pace, ease: 'power1.out' });
+  }, { dependencies: [route, trip], scope: box });
 
   return (
-    <div className={`stage ${drawable ? '' : 'flat'}`} ref={box} aria-hidden="true">
-      <canvas ref={canvas} />
-      <div className="tag" ref={tag}>from <b ref={address}>{YOUR_IP}</b></div>
+    <div className="stage" ref={box} aria-hidden="true">
+      {ROUTES.map((kind) => (
+        <img key={kind} className="photo" data-shown={kind === route} src={`./scene/${kind}.webp`} alt="" width={PLATE_WIDTH} height={HERO.height} fetchPriority={kind === 'nym' ? 'high' : 'low'} />
+      ))}
+      <canvas ref={turning} width={HERO.frameWidth * 2} height={HERO.height * 2} hidden={route === 'direct'} />
+      <img ref={capsule} className="own" src={`./scene/capsule-${route}.webp`} alt="" width={HERO.capsuleWidth} height={HERO.height} />
+      {ROUTES.map((kind) => (
+        <img key={kind} className="photo" data-shown={kind === route} src={`./scene/${kind}-front.webp`} alt="" width={PLATE_WIDTH} height={HERO.height} />
+      ))}
     </div>
   );
 }

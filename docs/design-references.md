@@ -14,8 +14,8 @@ The site is one idea: a request is a capsule in a pneumatic tube, and the label 
 | Steel blocks with a round window | The entry gateway and the exit | The request passes through |
 | Station with a capped outlet | Quietpipe on your device | The cap is the missing direct route |
 | Black unit with the BNB Chain logo | The RPC server that answers for BNB Chain | It does not move |
-| Sockets in "Who sees you" | Hosts recorded in a real visit | A filled socket marks a host that also got the wallet address |
-| Two gates in "Try to go around it" | The guard in the app and the browser's content security policy | They close when both refuse a real direct request |
+| Sockets in the app check | Hosts recorded in a real visit | A filled socket marks a host that also got the wallet address |
+| Two short tubes in Timings | The same call timed directly and through Nym | Each capsule arrives after its measured time |
 
 Green has one meaning: a request routed through Nym. Direct requests are graphite.
 
@@ -30,4 +30,4 @@ Green has one meaning: a request routed through Nym. Direct requests are graphit
 | [Tailscale](https://tailscale.com/) | A light grey base for a networking tool, with almost no colour |
 | [Pneumatic tube history, Vox](https://www.vox.com/2015/6/24/8834989/when-the-pneumatic-tube-carried-fast-food-people-and-cats) | The capsule as the thing that travels |
 
-Everything in the scenes is modelled in code. Text is set in Instrument Sans, addresses and hosts in Commit Mono.
+Everything in the pictures is modelled in code and rendered in Blender, see [scene](../scene/README.md). Text is set in Instrument Sans, addresses and hosts in Commit Mono.

@@ -14,11 +14,12 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
-    "leaks": "tsx src/audit/cli.ts",
+    "leaks": "tsx src/cli/main.ts check --out public/audits",
     "report": "tsx src/audit/report.ts",
     "check-site": "tsx src/audit/site-check.ts",
-    "proxy": "tsx src/proxy/cli.ts",
-    "send": "tsx --env-file=.env src/audit/send.ts"
+    "proxy": "tsx src/cli/main.ts proxy",
+    "send": "tsx --env-file=.env src/audit/send.ts",
+    "release": "tsx scripts/release.ts && sh scripts/test-install.sh"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
@@ -33,7 +34,6 @@
     "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.188.0",
     "viem": "^2.58.14"
   },
   "devDependencies": {
@@ -41,7 +41,6 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",

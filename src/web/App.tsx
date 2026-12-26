@@ -13,6 +13,7 @@ import { Servers } from './sections/Servers';
 import { Speed } from './sections/Speed';
 import { Tools } from './sections/Tools';
 import { Wallet } from './sections/Wallet';
+import { useWallet } from './wallet';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -49,7 +50,7 @@ function useFreshTriggers(): void {
   }, []);
 }
 
-/** The pinned scene adds height after the browser has jumped to a link's target. */
+/** Fonts and pictures can add height after the browser has jumped to a link's target. */
 function useLinkedSection(): void {
   useEffect(() => {
     const target = document.getElementById(window.location.hash.slice(1));
@@ -62,8 +63,7 @@ function useLinkedSection(): void {
 function useReveals(): void {
   useGSAP(() => {
     if (REDUCED) return;
-    gsap.from('.intro > *', { y: 26, opacity: 0, duration: 0.8, stagger: 0.09, ease: 'power3.out' });
-    gsap.utils.toArray<HTMLElement>('.bench, .chart, .grid > *, .views').forEach((block) => {
+    gsap.utils.toArray<HTMLElement>('.bench, .chart, .term').forEach((block) => {
       gsap.from(block, { y: 56, opacity: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: block, start: 'top 88%' } });
     });
   });
@@ -74,6 +74,7 @@ export function App() {
   useReveals();
   useFreshTriggers();
   useLinkedSection();
+  const wallet = useWallet();
   return (
     <MotionConfig reducedMotion="user">
       <a className="skip" href="#main">Skip to content</a>
@@ -81,20 +82,20 @@ export function App() {
         <div className="wrap">
           <a className="logo" href="#main"><img src={MARK} alt="" width="30" height="30" />Quietpipe</a>
           <nav aria-label="Sections">
-            <a href="#servers">Who sees you</a>
-            <a href="#route">How it works</a>
-            <a href="#speed">Speed</a>
-            <a href="#tools">Tools</a>
-            <a href="#limits">Limits</a>
+            <a href="#servers">App check</a>
+            <a href="#route">The route</a>
+            <a href="#speed">Timings</a>
+            <a href="./docs.html">Docs</a>
           </nav>
-          <a className="solid" href="#wallet">Try the wallet</a>
+          <a className="solid" href="#wallet">Send a test payment</a>
         </div>
       </header>
-      <main id="main"><Hero /><Servers /><Route /><Wallet /><Speed /><Tools /><Limits /></main>
+      <main id="main"><Hero wallet={wallet} /><Servers /><Route /><Wallet wallet={wallet} /><Speed /><Tools /><Limits /></main>
       <footer>
         <div className="wrap">
-          <p>Free and open source. Testnet only, so never send real funds to it. The BNB Chain and Nym logos belong to their owners, who do not endorse this project</p>
+          <p>Free and open source. Testnet only, so never send real funds to it. The BNB Chain and Nym logos belong to their owners, who do not endorse this project.</p>
           <nav aria-label="Links">
+            <a href="./docs.html">Docs</a>
             <a href={REPO}>GitHub</a>
             <a href={`${REPO}/blob/main/ROUTING-REPORT.md`}>Routing report</a>
             <a href={`${REPO}/blob/main/THREAT-MODEL.md`}>Threat model</a>

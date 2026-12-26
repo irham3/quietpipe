@@ -38,4 +38,5 @@ Quietpipe hides your IP address from the servers a BNB Chain wallet talks to. It
 - An observer who can watch both ends of the mixnet at once is outside what this project claims.
 - A page cannot reroute a browser extension wallet. The local proxy covers its RPC calls, not the wallet's other requests.
 - A block explorer opened from the wallet sees your IP and the transaction hash together.
+- The testnet faucet sees your IP and the address you ask it to fund. Open it in Tor Browser if that link matters to you.
 - The testnet key sits in `localStorage`. Script running on this origin, or anyone using the browser profile, can read it.

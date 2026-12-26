@@ -1,15 +1,13 @@
 {
-  "checkedAt": "2026-12-26T08:13:02.131Z",
+  "checkedAt": "2026-12-26T13:16:11.608Z",
   "browser": "Chrome 159.0.8154.113",
-  "viaNym": 12,
-  "payment": "The total cost (gas * gas fee + value) of executing this transaction exceeds the balance of the account.",
+  "viaNym": 7,
+  "payment": "Not sent. This wallet has no test BNB yet.",
   "bypass": [
-    "App lock: blocked (blocked a direct request to https://bsc-testnet-rpc.publicnode.com: this host is mixnet-only)",
-    "Browser lock: blocked (Failed to fetch)"
+    "Stopped twice, nothing left the page. The app’s lock said “blocked a direct request to https://bsc-testnet-rpc.publicnode.com: this host is mixnet-only”. The browser’s own rules said “Failed to fetch”."
   ],
   "hosts": [
-    "nym-exit.ch-11.spectredao.net:9001 (wss)",
-    "nym-exit.nl-4.silentriver.foo:9001 (wss)",
+    "gw-de-02.nym.aethergate.org:9001 (wss)",
     "validator.nymtech.net"
   ],
   "directRpcHosts": []

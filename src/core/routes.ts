@@ -19,4 +19,5 @@ export const CLEARNET_EXCEPTIONS = [
   { flow: 'Entry gateway', host: 'a Nym gateway (wss)', reason: 'Carries the mixnet packets. The gateway sees your IP, not your destinations.' },
   { flow: 'Direct IP baseline', host: 'api.ipify.org', reason: 'Only when you press compare: the control half of the source-IP check.' },
   { flow: 'Block explorer link', host: 'BscScan or opBNBScan', reason: 'Only when you open the link. The receipt itself is read over the mixnet and shown in the page.' },
+  { flow: 'Testnet faucet link', host: 'www.bnbchain.org', reason: 'Only when you open the link. The faucet sees your IP and the address you ask it to fund.' },
 ] as const;

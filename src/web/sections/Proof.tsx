@@ -1,47 +1,44 @@
-import { FingerprintIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import { ECHO_URL } from '../../core/networks';
+import { DEFAULT_NETWORK, ECHO_URL } from '../../core/networks';
 import type { Route } from '../../core/routes';
 import { logFlow, message, mixSend, nativeFetch, useNet } from '../net';
+import { sourceIp } from '../wallet';
 
 const ROUTE = { mixnet: 'Nym', clearnet: 'Direct', blocked: 'Stopped' } as const;
 const host = new URL(ECHO_URL).host;
 
-async function sourceIp(send: typeof mixSend): Promise<string> {
-  return (await (await send(ECHO_URL)).text()).trim();
+async function compareIps(): Promise<string> {
+  const mixnet = await sourceIp(mixSend);
+  logFlow({ label: 'source IP', host, route: 'mixnet', ms: 0, ok: true });
+  const direct = await sourceIp(nativeFetch);
+  logFlow({ label: 'source IP', host, route: 'clearnet', reason: 'Direct baseline you asked for.', ms: 0, ok: true });
+  return `The same test server saw ${mixnet} through Nym and ${direct} directly. ${mixnet === direct ? 'They match, so you were not protected.' : 'The second one is yours.'}`;
 }
 
+/** Really calls the RPC server without Nym, to show that both locks refuse it. */
+async function skipNym(): Promise<string> {
+  const attempt = (send: typeof fetch) => send(DEFAULT_NETWORK.rpcUrl, { method: 'POST', body: '{}' }).then(() => undefined, message);
+  const app = await attempt((url, init) => window.fetch(url, init));
+  const browser = await attempt(nativeFetch);
+  if (app === undefined || browser === undefined) return 'A request got out. Only the production build has the browser lock.';
+  return `Stopped twice, nothing left the page. The app’s lock said “${app}”. The browser’s own rules said “${browser}”.`;
+}
+
+/** Every request this page made, with its route, and two ways to test the claim. */
 export function Proof() {
   const { flows } = useNet();
-  const [ips, setIps] = useState<{ mixnet: string; direct: string } | string>();
-
+  const [result, setResult] = useState<string>();
   const count = (route: Route) => flows.filter((flow) => flow.route === route).length;
-
-  async function compare() {
-    setIps('Asking a test server both ways');
-    try {
-      const mixnet = await sourceIp(mixSend);
-      logFlow({ label: 'source IP', host, route: 'mixnet', ms: 0, ok: true });
-      const direct = await sourceIp(nativeFetch);
-      logFlow({ label: 'source IP', host, route: 'clearnet', reason: 'Direct baseline you asked for.', ms: 0, ok: true });
-      setIps({ mixnet, direct });
-    } catch (error) {
-      setIps(message(error));
-    }
-  }
+  const run = async (test: () => Promise<string>) => {
+    setResult('Asking');
+    setResult(await test().catch(message));
+  };
 
   return (
     <section className="proof" aria-labelledby="proof-title">
-      <h3 id="proof-title">Check it yourself</h3>
-      <button type="button" className="solid" onClick={() => void compare()}><FingerprintIcon weight="bold" aria-hidden="true" /> Compare my two IPs</button>
-      {flows.length > 0 && <p className="count"><b>{count('mixnet')}</b> sent through Nym, <b>{count('clearnet')}</b> sent directly, <b>{count('blocked')}</b> stopped</p>}
-      {typeof ips === 'string' && <p className="ips" role="status">{ips}</p>}
-      {typeof ips === 'object' && (
-        <p className="ips" role="status">
-          The same test server saw <code>{ips.mixnet}</code> through Nym and <code>{ips.direct}</code> directly. {ips.mixnet === ips.direct ? 'They match, so you were not protected' : 'The second one is yours'}
-        </p>
-      )}
+      <h3 id="proof-title">Where this page’s requests went</h3>
+      <p className="count"><b>{count('mixnet')}</b> through Nym, <b>{count('clearnet')}</b> direct, <b>{count('blocked')}</b> stopped</p>
       <ol className="tape">
         <AnimatePresence initial={false}>
           {flows.map((flow) => (
@@ -50,8 +47,13 @@ export function Proof() {
             </motion.li>
           ))}
         </AnimatePresence>
-        {flows.length === 0 && <li>Every request this wallet makes is listed here with its route</li>}
+        {flows.length === 0 && <li>Nothing yet. Look up an address, send a payment, or run one of these tests.</li>}
       </ol>
+      {result && <p className="verdict" role="status">{result}</p>}
+      <div className="tests">
+        <button type="button" className="quiet" onClick={() => void run(compareIps)}>Compare my two IPs</button>
+        <button type="button" className="quiet" onClick={() => void run(skipNym)}>Try to skip Nym</button>
+      </div>
     </section>
   );
 }
