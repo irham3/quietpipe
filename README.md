@@ -6,7 +6,7 @@ Quietpipe shows which servers learn your IP and wallet address when you use a BN
 
 [![MIT license](https://img.shields.io/badge/license-MIT-0a6656)](LICENSE)
 
-**[Open the app](https://quietpipe-lovat.vercel.app)** · [Routing report](ROUTING-REPORT.md) · [Requirements](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: recorded, not uploaded yet
+**[Open the app](https://quietpipe.pages.dev)** · [Routing report](ROUTING-REPORT.md) · [Requirements](docs/submission.md) · [Threat model](THREAT-MODEL.md) · Demo video: recorded, not uploaded yet
 
 Built for the Nym track of the BNB Chain Privacy Hackathon.
 
@@ -29,7 +29,7 @@ Opening a dApp sends requests to many servers, and each one sees your IP address
 
 ## Try it
 
-Open https://quietpipe-lovat.vercel.app. No extension or funds needed.
+Open https://quietpipe.pages.dev. No extension or funds needed.
 
 1. Press "Connect and read balances". BSC testnet balance, nonce, gas price and a BEP-20 balance arrive through the mixnet. The first tunnel takes a few seconds.
 2. Press "Compare my two IPs" to see the two IP addresses a server would get.
