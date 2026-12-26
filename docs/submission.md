@@ -42,4 +42,4 @@ Built on BNB Chain, uses Nym:
 | Codebase | Met | [github.com/irham3/quietpipe](https://github.com/irham3/quietpipe) |
 | App site | Met | [quietpipe.pages.dev](https://quietpipe.pages.dev) |
 | X post | Not yet | |
-| Video pitch | Recorded (2:05), not uploaded yet | Script in [video-script.md](video-script.md) |
+| Video pitch | [Published, 2:12](https://youtu.be/5jHWPTRlQck) | Its words are in [video-script.md](video-script.md) |

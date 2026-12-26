@@ -4,6 +4,8 @@
 
 Quietpipe hides your IP address from BNB Chain servers. It sends a wallet's requests through the Nym mixnet, and shows which servers learn your IP when you open a BNB app.
 
+**[Live app](https://quietpipe.pages.dev)** · **[Demo film, 2:12](https://youtu.be/5jHWPTRlQck)**
+
 [![MIT license](https://img.shields.io/badge/license-MIT-0a6656)](LICENSE)
 
 ## Use it
@@ -173,7 +175,7 @@ A first run that day stopped after [one transfer](https://testnet.bscscan.com/tx
 
 ## For the hackathon
 
-Built for the Nym track of the BNB Chain Privacy Hackathon. [Routing report](ROUTING-REPORT.md), [requirements](docs/submission.md), [threat model](THREAT-MODEL.md). The demo video is recorded and not uploaded yet.
+Built for the Nym track of the BNB Chain Privacy Hackathon. [Routing report](ROUTING-REPORT.md), [requirements](docs/submission.md), [threat model](THREAT-MODEL.md). [Demo film](https://youtu.be/5jHWPTRlQck).
 
 Built with:
 

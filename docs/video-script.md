@@ -1,19 +1,19 @@
-# Video pitch script (target 2:45)
+# Words of the demo film
 
-Record the production build (`pnpm build && pnpm preview`) or the deployed site. Start the tunnel once before recording so you know the network is healthy, then reload.
+[Watch it on YouTube](https://youtu.be/5jHWPTRlQck), 2:12.
 
-| Time | Screen | Voice |
-|---|---|---|
-| 0:00 | First screen, choose "directly". The black label reaches the server | "Every time your wallet checks a balance, a server sees your IP address." |
-| 0:12 | Choose "through Nym". The label turns green after the mixer | "Quietpipe sends the same request through the Nym mixnet. The server gets Nym's address." |
-| 0:25 | "Who sees you": PancakeSwap, then Venus | "This is one real visit to PancakeSwap with an empty wallet. 25 other servers got my IP. The filled sockets also got the wallet address." |
-| 0:45 | "How it works": scroll from Quietpipe to the server | "Each relay reorders requests. No one on the way knows both who asked and what they asked." |
-| 1:00 | Wallet: press "Connect and read balances". Cut the wait | "This wallet has no other way out. Balance, nonce and gas arrive from BSC testnet through Nym." |
-| 1:15 | Send 0.0001 tBNB to yourself, wait for "Confirmed in block" | "Signed in the page, broadcast over the mixnet, and the receipt came back the same way." |
-| 1:40 | Press "Compare my two IPs". Blur your own address | "The same test server sees two different addresses." |
-| 1:55 | Press "Try to skip Nym" | "If code tries to go around, the guard refuses it, and the browser's own policy blocks it too." |
-| 2:10 | "Speed": replay a request | "It is slower. These are measured medians." |
-| 2:20 | Terminal: `pnpm leaks https://lista.org`, then `pnpm proxy` | "You can audit your own app, or point Foundry and other wallets at the same route." |
-| 2:35 | "What Quietpipe can't hide", then name and repo URL | "It hides your IP. Your wallet address and your transactions stay public." |
+**0:00** Every time your wallet checks a balance a server sees your IP address. And the wallet you asked about. One visit to PancakeSwap, with an empty wallet reached 25 other servers. 4 of them got the wallet address too. Quietpipe sends the request another way.
 
-Before recording: re-run `pnpm leaks` for the apps you show, so the numbers are current. The script names real apps; say only what the capture shows, and drop the names if you prefer not to.
+**0:17** It goes into the Nym mixnet gets shuffled with other people's and comes out with Nym's address on it. The server still answers. It just can't see your IP Does it really work? We measured it. 9 kinds of request, 15 times each.
+
+**0:32** 135 calls through Nym. Zero failures. The price is speed. A typical call took 0.8 seconds, instead of 0.2. The slowest one took 12. An echo server saw one address when we went direct and a different one through Nym. Can anything sneak around it?
+
+**0:51** We used the wallet in Chrome then searched the browser's own network log. No BNB server in it. None. Then we tried to skip Nym on purpose. The app said no. And the browser said no. And you can check all of it. One command makes the report again, from raw data.
+
+**1:08** Another shows who any BNB app tells about you. Nym is what makes this possible. Three mix nodes each hold your request for a moment reorder it, and pass it on. So nobody on the way knows both who asked and what they asked.
+
+**1:25** And if a route dies? The wallet never goes around it. The request fails, it tells you so and it offers you a new route. You can try it right now. Paste any address, and press Look up. No wallet, no account. And one line installs the same Nym route on your own computer.
+
+**1:46** This PancakeSwap price came from BNB Smart Chain that way. And can it send? Four test transactions went out through Nym and all four were confirmed on BSC testnet. The last one stores our report's fingerprint. And Nym can't hide what's on the chain.
+
+**2:02** Your transactions stay public. Quietpipe. Your wallet can ask, without saying where from.
