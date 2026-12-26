@@ -1,4 +1,4 @@
-![Quietpipe: a wallet's request passes the Nym mixnet, so the BNB Chain server sees Nym's IP address](public/og.png)
+![Quietpipe: a request travels through a glass tube and the Nym mixnet, and the BNB Chain server sees Nym's IP address](public/og.png)
 
 # <img src="public/favicon.svg" alt="" width="32" height="32"> Quietpipe
 
@@ -33,7 +33,7 @@ Open https://quietpipe.pages.dev. No extension or funds needed.
 
 1. Press "Connect and read balances". BSC testnet balance, nonce, gas price and a BEP-20 balance arrive through the mixnet. The first tunnel takes a few seconds.
 2. Press "Compare my two IPs" to see the two IP addresses a server would get.
-3. Press "Try to skip Nym" to watch a direct request get refused.
+3. Press "Try to skip Nym", under Tools, to watch a direct request get refused.
 
 ## What an observer sees
 
@@ -122,8 +122,8 @@ The slowest calls are mostly the first to a host, which pays for DNS, TCP and TL
 | Chain reads | Real: BSC testnet, BSC mainnet (read only), opBNB testnet |
 | Audit results | Real captures, dated in each file |
 | Sending a transaction | Real, on testnet only: [four transactions](#addresses-and-transactions) were signed locally, broadcast and confirmed over the mixnet on 26 December 2026. They came from `pnpm send`, which uses the same signing and sending code as the page |
-| Wallet, mixnet and server scene | An explanation. It sends nothing. Your address in it is an example, and Nym's is the one recorded in the routing report |
-| "Mix them" demonstration | A picture of one mix node, not live packet data |
+| Tube scenes | An explanation. They send nothing. Your address in them is an example, and Nym's is the one recorded in the routing report |
+| Request log on the first screen | A replay of the calls in [report.json](public/report.json), with their recorded times |
 
 ## Run it
 
