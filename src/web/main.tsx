@@ -1,6 +1,5 @@
-import '@fontsource/righteous/latin-400.css';
-import '@fontsource-variable/atkinson-hyperlegible-next';
-import '@fontsource-variable/atkinson-hyperlegible-mono';
+import '@fontsource-variable/instrument-sans';
+import '@fontsource/commit-mono/latin-400.css';
 import 'lenis/dist/lenis.css';
 import './styles.css';
 import { StrictMode } from 'react';

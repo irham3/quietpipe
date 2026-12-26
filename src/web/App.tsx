@@ -1,39 +1,29 @@
-import { GithubLogoIcon } from '@phosphor-icons/react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { MotionConfig } from 'motion/react';
 import { useEffect } from 'react';
-import type { AuditFile } from '../audit/audit-file';
-import type { Measurement } from '../audit/measure';
 import { REDUCED } from './hooks';
+import { MARK } from './logos';
 import { Hero } from './sections/Hero';
-import { Leaks } from './sections/Leaks';
 import { Limits } from './sections/Limits';
-import { Mix } from './sections/Mix';
-import { Report } from './sections/Report';
+import { Route } from './sections/Route';
+import { Servers } from './sections/Servers';
+import { Speed } from './sections/Speed';
+import { Tools } from './sections/Tools';
 import { Wallet } from './sections/Wallet';
-import { getJson, useJson } from './useJson';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const loadAudits = async () => {
-  const names = await getJson<string[]>('./audits/index.json');
-  return Promise.all(names.map((name) => getJson<AuditFile>(`./audits/${name}`)));
-};
-
-const loadReport = () => getJson<Measurement>('./report.json');
+const REPO = 'https://github.com/irham3/quietpipe';
 
 function useSmoothScroll(): void {
   useEffect(() => {
     if (REDUCED) return;
-    const lenis = new Lenis({ anchors: { offset: -64 } });
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    lenis.on('scroll', () => {
-      ScrollTrigger.update();
-    });
+    const lenis = new Lenis({ autoRaf: false, anchors: true });
+    const tick = (time: number) => { lenis.raf(time * 1000); };
+    lenis.on('scroll', () => { ScrollTrigger.update(); });
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     return () => {
@@ -43,50 +33,74 @@ function useSmoothScroll(): void {
   }, []);
 }
 
-/** The audits and report load after mount and move everything below them. */
+/** Sections above a trigger can change height, which moves the trigger. */
 function useFreshTriggers(): void {
   useEffect(() => {
+    let timer = 0;
     const observer = new ResizeObserver(() => {
-      ScrollTrigger.refresh();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { ScrollTrigger.refresh(); }, 250);
     });
-    observer.observe(document.body);
+    document.querySelectorAll('.hero, .servers, .desk, .speed').forEach((section) => { observer.observe(section); });
     return () => {
+      window.clearTimeout(timer);
       observer.disconnect();
     };
   }, []);
 }
 
+/** The pinned scene adds height after the browser has jumped to a link's target. */
+function useLinkedSection(): void {
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (!target) return;
+    ScrollTrigger.refresh();
+    target.scrollIntoView();
+  }, []);
+}
+
+function useReveals(): void {
+  useGSAP(() => {
+    if (REDUCED) return;
+    gsap.from('.intro > *', { y: 26, opacity: 0, duration: 0.8, stagger: 0.09, ease: 'power3.out' });
+    gsap.utils.toArray<HTMLElement>('.bench, .chart, .grid > *, .views').forEach((block) => {
+      gsap.from(block, { y: 56, opacity: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: block, start: 'top 88%' } });
+    });
+  });
+}
+
 export function App() {
   useSmoothScroll();
+  useReveals();
   useFreshTriggers();
-  const audits = useJson(loadAudits);
-  const report = useJson(loadReport);
+  useLinkedSection();
   return (
-    <>
-      <a className="skip" href="#top">Skip to content</a>
-      <header className="top">
-        <a className="brand" href="#top"><img src="./favicon.svg" alt="" width="36" height="36" /> Quietpipe</a>
-        <nav aria-label="Sections">
-          <a href="#audits">Who sees your IP</a>
-          <a href="#how">How it works</a>
-          <a href="#report">Speed</a>
-          <a href="#limits">Limits</a>
-        </nav>
-        <a className="send small" href="#wallet">Try the wallet</a>
+    <MotionConfig reducedMotion="user">
+      <a className="skip" href="#main">Skip to content</a>
+      <header>
+        <div className="wrap">
+          <a className="logo" href="#main"><img src={MARK} alt="" width="30" height="30" />Quietpipe</a>
+          <nav aria-label="Sections">
+            <a href="#servers">Who sees you</a>
+            <a href="#route">How it works</a>
+            <a href="#speed">Speed</a>
+            <a href="#tools">Tools</a>
+            <a href="#limits">Limits</a>
+          </nav>
+          <a className="solid" href="#wallet">Try the wallet</a>
+        </div>
       </header>
-      <main id="top">
-        <Hero report={report} />
-        <Leaks audits={audits} />
-        <Mix />
-        <Wallet />
-        <Report report={report} />
-        <Limits />
-      </main>
+      <main id="main"><Hero /><Servers /><Route /><Wallet /><Speed /><Tools /><Limits /></main>
       <footer>
-        <span>Nym track, BNB Chain Privacy Hackathon. Testnet keys only</span>
-        <span className="marks">The BNB Chain and Nym logos belong to their owners, who do not endorse this project</span>
-        <a href="https://github.com/irham3/quietpipe" rel="noreferrer"><GithubLogoIcon weight="fill" aria-hidden="true" /> irham3/quietpipe</a>
+        <div className="wrap">
+          <p>Free and open source. Testnet only, so never send real funds to it. The BNB Chain and Nym logos belong to their owners, who do not endorse this project</p>
+          <nav aria-label="Links">
+            <a href={REPO}>GitHub</a>
+            <a href={`${REPO}/blob/main/ROUTING-REPORT.md`}>Routing report</a>
+            <a href={`${REPO}/blob/main/THREAT-MODEL.md`}>Threat model</a>
+          </nav>
+        </div>
       </footer>
-    </>
+    </MotionConfig>
   );
 }

@@ -1,7 +1,7 @@
-import { FingerprintIcon, ProhibitIcon } from '@phosphor-icons/react';
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { FingerprintIcon } from '@phosphor-icons/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import { DEFAULT_NETWORK, ECHO_URL } from '../../core/networks';
+import { ECHO_URL } from '../../core/networks';
 import type { Route } from '../../core/routes';
 import { logFlow, message, mixSend, nativeFetch, useNet } from '../net';
 
@@ -15,7 +15,6 @@ async function sourceIp(send: typeof mixSend): Promise<string> {
 export function Proof() {
   const { flows } = useNet();
   const [ips, setIps] = useState<{ mixnet: string; direct: string } | string>();
-  const [bypass, setBypass] = useState<string[]>([]);
 
   const count = (route: Route) => flows.filter((flow) => flow.route === route).length;
 
@@ -32,22 +31,10 @@ export function Proof() {
     }
   }
 
-  async function tryBypass() {
-    const attempt = (label: string, send: typeof fetch) =>
-      send(DEFAULT_NETWORK.rpcUrl, { method: 'POST', body: '{}' }).then(
-        () => `${label}: the request LEFT the page. The production build blocks this; the dev server has no CSP.`,
-        (error: unknown) => `${label}: blocked (${message(error)})`,
-      );
-    setBypass([await attempt('App fetch (guard)', (url, init) => window.fetch(url, init)), await attempt('Untouched browser fetch (CSP)', nativeFetch)]);
-  }
-
   return (
     <section className="proof" aria-labelledby="proof-title">
       <h3 id="proof-title">Check it yourself</h3>
-      <div className="proof-buttons">
-        <button type="button" onClick={() => void compare()}><FingerprintIcon weight="bold" aria-hidden="true" /> Compare my two IPs</button>
-        <button type="button" onClick={() => void tryBypass()}><ProhibitIcon weight="bold" aria-hidden="true" /> Try to skip Nym</button>
-      </div>
+      <button type="button" className="solid" onClick={() => void compare()}><FingerprintIcon weight="bold" aria-hidden="true" /> Compare my two IPs</button>
       {flows.length > 0 && <p className="count"><b>{count('mixnet')}</b> sent through Nym, <b>{count('clearnet')}</b> sent directly, <b>{count('blocked')}</b> stopped</p>}
       {typeof ips === 'string' && <p className="ips" role="status">{ips}</p>}
       {typeof ips === 'object' && (
@@ -55,19 +42,16 @@ export function Proof() {
           The same test server saw <code>{ips.mixnet}</code> through Nym and <code>{ips.direct}</code> directly. {ips.mixnet === ips.direct ? 'They match, so you were not protected' : 'The second one is yours'}
         </p>
       )}
-      {bypass.length > 0 && <ul className="ips" role="status">{bypass.map((text) => <li key={text}>{text}</li>)}</ul>}
-      <MotionConfig reducedMotion="user">
-        <ol className="tape">
-          <AnimatePresence initial={false}>
-            {flows.map((flow) => (
-              <motion.li key={flow.id} layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={flow.route}>
-                <b>{ROUTE[flow.route]}</b> <span>{flow.label}, {flow.host}</span> <span>{flow.route === 'blocked' ? 'not sent' : flow.ok ? (flow.ms ? `${flow.ms} ms` : 'ok') : 'failed'}</span>
-              </motion.li>
-            ))}
-          </AnimatePresence>
-          {flows.length === 0 && <li>Every request this wallet makes is listed here with its route</li>}
-        </ol>
-      </MotionConfig>
+      <ol className="tape">
+        <AnimatePresence initial={false}>
+          {flows.map((flow) => (
+            <motion.li key={flow.id} layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={flow.route}>
+              <b>{ROUTE[flow.route]}</b> <span>{flow.label}, {flow.host}</span> <span>{flow.route === 'blocked' ? 'not sent' : flow.ok ? (flow.ms ? `${flow.ms} ms` : 'ok') : 'failed'}</span>
+            </motion.li>
+          ))}
+        </AnimatePresence>
+        {flows.length === 0 && <li>Every request this wallet makes is listed here with its route</li>}
+      </ol>
     </section>
   );
 }
