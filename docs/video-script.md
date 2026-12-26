@@ -16,6 +16,4 @@ Record the production build (`pnpm build && pnpm preview`) or the deployed site.
 | 2:20 | Terminal: `pnpm leaks https://lista.org`, then `pnpm proxy` | "You can audit your own app, or point Foundry and other wallets at the same route." |
 | 2:35 | "What Quietpipe can't hide", then name and repo URL | "It hides your IP. Your wallet address and your transactions stay public." |
 
-If the test wallet is still unfunded, drop the 1:15 row.
-
 Before recording: re-run `pnpm leaks` for the apps you show, so the numbers are current. The script names real apps; say only what the capture shows, and drop the names if you prefer not to.
