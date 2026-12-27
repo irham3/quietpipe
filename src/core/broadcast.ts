@@ -16,6 +16,8 @@ export const chainFor = (network: Network): Chain =>
 
 /** A busy node turned the transaction away. The same signed bytes can go again, so nothing is sent twice. */
 const POOL_FULL = /txpool is full/i;
+/** The node has these exact bytes already, so an earlier try got through. */
+const KNOWN = /already known/i;
 const MAX_ATTEMPTS = 8;
 
 /**
@@ -39,7 +41,7 @@ export async function broadcast(request: Request, network: Network, account: Pri
       break;
     } catch (error) {
       // A JSON-RPC error is a refusal by the node. Anything else leaves the outcome open.
-      if (!(error instanceof RpcError) || error.code === -32603) break;
+      if (!(error instanceof RpcError) || error.code === -32603 || KNOWN.test(error.message)) break;
       if (!POOL_FULL.test(error.message) || attempt === MAX_ATTEMPTS) throw error;
       await new Promise((resolve) => setTimeout(resolve, 5000));
     }

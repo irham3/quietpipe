@@ -58,8 +58,12 @@ export function createHandler(url: string, send: FetchLike, log: (line: string) 
       reply(res, upstream.status, await upstream.text());
       log(`mixnet  ${names}  ${Math.round(performance.now() - started)} ms`);
     } catch (error) {
-      reply(res, 502, failure(-32099, `the mixnet request failed and was not sent directly: ${error instanceof Error ? error.message : String(error)}`));
-      log(`failed  ${names}`);
+      // The answer can get lost after the transaction got through.
+      const open = methods.includes('eth_sendRawTransaction');
+      reply(res, 502, failure(-32099, open
+        ? 'Nym gave no answer, so this transaction may or may not have been sent. Look it up before you send it again'
+        : `Nym gave no answer, and nothing was sent directly: ${error instanceof Error ? error.message : String(error)}`));
+      log(`failed  ${names}${open ? '  It may still have been sent, so look it up before you send again' : ''}`);
     }
   };
 }
