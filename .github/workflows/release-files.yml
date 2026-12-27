@@ -1,0 +1,84 @@
+# Builds the release files and runs each one on the system it is for.
+# Publishing is a separate, manual step: `gh release create` with the tested files.
+name: Release files
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npx --yes pnpm@12.18.0 install --frozen-lockfile
+      - run: npx pnpm lint
+      - run: npx pnpm test
+      - run: npx pnpm build
+      - run: npx tsx scripts/release.ts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+
+  run:
+    needs: build
+    name: Run on ${{ matrix.id }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: macos-arm64, os: macos-15, check: https://venus.io }
+          - { id: macos-x64, os: macos-15-intel, check: https://venus.io }
+          # Google publishes no Chrome for this one, which `quietpipe check` needs.
+          - { id: linux-arm64, os: ubuntu-24.04-arm }
+          - { id: linux-x64, os: ubuntu-24.04, check: https://venus.io }
+          - { id: windows-x64, os: windows-2025, check: https://venus.io }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - name: Install it
+        if: runner.os != 'Windows'
+        run: sh scripts/test-install.sh
+      - name: Install it with Windows PowerShell
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\scripts\test-install.ps1
+      - name: Unpack and use it
+        if: runner.os != 'Windows'
+        run: |
+          mkdir unpacked
+          tar -xzf "release/quietpipe-${{ matrix.id }}.tar.gz" -C unpacked
+          node scripts/smoke.ts unpacked/quietpipe/quietpipe ${{ matrix.check && format('--check {0}', matrix.check) }}
+      - name: Unpack and use it on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive release\quietpipe-windows-x64.zip unpacked
+          node scripts\smoke.ts unpacked\quietpipe\quietpipe.cmd --check ${{ matrix.check }}
