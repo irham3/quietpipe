@@ -36,13 +36,15 @@ irm https://github.com/irham3/quietpipe/releases/latest/download/install.ps1 | i
 quietpipe proxy bsc
 ```
 
-When it says "Ready", add `http://127.0.0.1:8545` as a network in MetaMask or Rabby, or pass it to Foundry:
+It opens a Nym route, usually in under a minute, and says "Ready". Then add `http://127.0.0.1:8545` as a custom network in your wallet ([step by step](https://quietpipe.pages.dev/docs#wallet)), or pass it to Foundry:
 
 ```bash
 cast block-number --rpc-url http://127.0.0.1:8545
 ```
 
-If a Nym route goes silent, the proxy opens another one. It never sends a request directly. It was tried with `cast`, `curl` and a small browser extension of our own, and not yet inside MetaMask or Rabby.
+Each request that went through Nym appears in that window as a line such as `mixnet  eth_blockNumber  601 ms`. Your keys stay in your wallet. Press Ctrl+C to stop, and switch the wallet back to its usual network.
+
+If a route goes silent, the proxy opens another one. It never sends a request directly. It was tried with `cast`, `curl` and a small browser extension of our own, and not yet inside MetaMask or Rabby.
 
 You can also [download a file](https://github.com/irham3/quietpipe/releases/latest) for macOS (Apple silicon, Intel), Windows (x64) or Linux (x64, ARM64), unpack it and run it. A [public workflow](https://github.com/irham3/quietpipe/actions/workflows/release-files.yml) runs each one on its own system.
 
@@ -189,7 +191,7 @@ A first run that day stopped after [one transfer](https://testnet.bscscan.com/tx
 
 ## For the hackathon
 
-Built for the Nym track of the BNB Chain Privacy Hackathon. [Routing report](ROUTING-REPORT.md), [requirements](docs/submission.md), [threat model](THREAT-MODEL.md). [Demo film](https://youtu.be/5jHWPTRlQck).
+Built for the Nym track of the BNB Chain Privacy Hackathon. [Routing report](ROUTING-REPORT.md), [requirements](docs/submission.md), [threat model](THREAT-MODEL.md). [Words of the demo film](docs/video-script.md).
 
 Built with:
 
@@ -204,7 +206,7 @@ Built with:
 
 ## More
 
-[Security](SECURITY.md), [threat model](THREAT-MODEL.md), [design references](docs/design-references.md)
+[Security](SECURITY.md), [threat model](THREAT-MODEL.md)
 
 ## Contributing
 

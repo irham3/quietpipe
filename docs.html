@@ -74,17 +74,24 @@
           <h3>Update or remove</h3>
           <p>Run the install line again to update. To remove Quietpipe on macOS or Linux:</p>
           <pre><code>rm -r ~/.local/share/quietpipe ~/.local/bin/quietpipe</code></pre>
-          <p>On Windows:</p>
+          <p>Stop it with Ctrl+C first. On Windows:</p>
           <pre><code>Remove-Item -Recurse "$env:LOCALAPPDATA\quietpipe"</code></pre>
           <p>In a terminal that says <code>quietpipe</code> is not found, use the full path <code>~/.local/bin/quietpipe</code>. The commands below are the same on every system.</p>
         </section>
 
         <section id="wallet">
           <h2>MetaMask or Rabby</h2>
-          <p>Start the proxy for one network, then press “Add to my wallet” <a href="/#wallet">on the site</a>, or add the network by hand with these values.</p>
+          <p>Start the proxy for one network and wait for “Ready”. Then press “Add to my wallet” <a href="/#wallet">on the site</a>, or add it by hand:</p>
+          <ol>
+            <li>In your wallet, open the list of networks and choose to add a custom one.</li>
+            <li>Fill in the values below. The RPC URL is <code>http://127.0.0.1:8545</code>.</li>
+            <li>Save, and switch to that network. If the wallet already had it, pick the new URL as the one in use.</li>
+          </ol>
           <!--networks-->
-          <p>The RPC URL is always <code>http://127.0.0.1:8545</code>. For a second network, run another proxy with <code>--port 8546</code>. We tried the proxy with Foundry, curl and a small browser extension of our own, but not yet inside MetaMask or Rabby.</p>
-          <p>If your wallet already has the network, check that the new URL is the one selected. The wallet’s own price, token and phishing-list requests still go out directly.</p>
+          <p>To see it work, open the wallet. Lines such as <code>mixnet  eth_getBalance  700 ms</code> appear in the proxy’s window, one for each request that went through Nym.</p>
+          <p>When you stop the proxy, that network stops answering. Switch the wallet back to its usual RPC URL to go on without Nym.</p>
+          <p>For a second network, run another proxy with <code>--port 8546</code>, and use that number in its RPC URL. We tried the proxy with Foundry, curl and a small browser extension of our own, but not yet inside MetaMask or Rabby.</p>
+          <p>The wallet’s own price, token and phishing-list requests still go out directly.</p>
         </section>
 
         <section id="foundry">
@@ -137,7 +144,7 @@ console.log(await client.getBlockNumber());</code></pre>
             <li>The server still reads your request, including the wallet address in it. It only loses your IP.</li>
             <li>Payments, amounts and balances stay public onchain.</li>
             <li>Someone who can watch both ends of the mixnet at once is outside what Quietpipe claims to stop.</li>
-            <li>This is a hackathon prototype without an outside audit. The <a href="https://github.com/irham3/quietpipe/blob/main/THREAT-MODEL.md">threat model</a> lists the rest.</li>
+            <li>The <a href="https://github.com/irham3/quietpipe/blob/main/THREAT-MODEL.md">threat model</a> lists the rest, and <a href="https://github.com/irham3/quietpipe/blob/main/SECURITY.md">Security</a> says how the claims were checked.</li>
           </ul>
         </section>
 
@@ -149,7 +156,11 @@ console.log(await client.getBlockNumber());</code></pre>
             <dt>“5 Nym routes in a row did not answer”</dt>
             <dd>The network is having a bad moment, or your connection blocks port 9001. Try again later or on another connection.</dd>
             <dt>“port 8545 is in use”</dt>
-            <dd>Another proxy or a local node has it. Add <code>--port 8546</code> and use that number in your wallet.</dd>
+            <dd>Quietpipe is already running in another window, or a local node has the port. Use the first one, or add <code>--port 8546</code> and put that number in your wallet.</dd>
+            <dt>Your wallet says the network does not answer</dt>
+            <dd>Look at the proxy’s window. It has to say “Ready”, and the port must match the one in your wallet. While it opens a new route, the wallet waits.</dd>
+            <dt>“may or may not have been sent”</dt>
+            <dd>Nym lost the answer to a transaction. Look up your address in a block explorer before you send again. The explorer sees your IP.</dd>
             <dt>“Not sent. This wallet has no test BNB yet”</dt>
             <dd>Copy the throwaway address and ask the <a href="https://www.bnbchain.org/en/testnet-faucet">BNB Chain faucet</a> for some. BNB Chain also hands it out through Discord and Telegram, see <a href="https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/">its faucet page</a>. Those sites see your IP.</dd>
             <dt>“Google Chrome did not start”</dt>
@@ -163,7 +174,7 @@ console.log(await client.getBlockNumber());</code></pre>
     <footer>
       <div class="wrap">
         <p>Free and open source. The site’s wallet is testnet only. The BNB Chain and Nym logos belong to their owners, who do not endorse this project.</p>
-        <nav aria-label="Links"><a href="/">Home</a><a href="/app">App</a><a href="https://github.com/irham3/quietpipe">GitHub</a><a href="https://github.com/irham3/quietpipe/blob/main/ROUTING-REPORT.md">Routing report</a><a href="https://github.com/irham3/quietpipe/blob/main/THREAT-MODEL.md">Threat model</a></nav>
+        <nav aria-label="Links"><a href="/">Home</a><a href="/app">App</a><a href="https://github.com/irham3/quietpipe">GitHub</a><a href="https://github.com/irham3/quietpipe/blob/main/ROUTING-REPORT.md">Routing report</a><a href="https://github.com/irham3/quietpipe/blob/main/SECURITY.md">Security</a></nav>
       </div>
     </footer>
   </body>
