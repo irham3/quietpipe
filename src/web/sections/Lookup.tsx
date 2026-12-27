@@ -55,7 +55,9 @@ function LogRow({ exchange, waiting, host, route, ip, open, onToggle }: { exchan
 function Seconds() {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
-    const timer = window.setInterval(() => { setSeconds((s) => s + 1); }, 1000);
+    // Read from the clock: opening a route can hold up the timer itself.
+    const started = Date.now();
+    const timer = window.setInterval(() => { setSeconds(Math.round((Date.now() - started) / 1000)); }, 1000);
     return () => { window.clearInterval(timer); };
   }, []);
   return <>{seconds} s</>;
@@ -70,10 +72,13 @@ function Status({ wallet, shown }: { wallet: WalletState; shown?: Result }) {
   const { tunnel } = useNet();
   if (tunnel.status === 'failed') return `No route: ${tunnel.error}`;
   if (wallet.quiet) return shown?.at ? `Route went silent. Read ${when(shown.at)}` : 'This route went silent';
-  if (tunnel.status === 'starting') return <Waiting doing={shown?.tries ? 'Trying another route' : 'Opening a Nym route'} usual="Usually 15 to 52 s" />;
+  // One key for both waits, so the seconds run on from the press to the last answer.
+  const waitKey = shown?.run;
+  if (tunnel.status === 'starting') return <Waiting key={waitKey} doing={shown?.tries ? 'Trying another route' : 'Opening a Nym route'} usual="Usually 15 to 52 s" />;
   if (shown === SAMPLE) return `Example from ${day(sample.at)}: ${SAMPLE.address.slice(0, 6)}…${SAMPLE.address.slice(-4)}, ${SAMPLE.network.name}`;
   if (shown?.at) return `Read ${when(shown.at)}`;
-  return shown ? <Waiting key="ask" doing="Asking" usual="The first answer can take 40 s" /> : '';
+  const answered = shown?.exchanges.filter(({ value }) => value !== undefined).length;
+  return shown ? <Waiting key={waitKey} doing="Asking" usual={answered ? `Answers so far: ${answered}` : 'The first answer can take 40 s'} /> : '';
 }
 
 export function Lookup({ wallet }: { wallet: WalletState }) {

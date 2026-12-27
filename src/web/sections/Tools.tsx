@@ -54,7 +54,7 @@ export function Tools({ system }: { system: System }) {
               <Command text={`${program} proxy ${chain}`} />
               <pre>{`Ready. Add this network to your wallet, or pass the URL to Foundry:\n\n  RPC URL   ${PROXY}\n  Chain ID  ${network.chainId}`}</pre>
             </Step>
-            <Step title="3. Add to your wallet" note="Any wallet that takes a custom RPC URL. Your keys stay in it">
+            <Step title="3. Add to your wallet" note="Any wallet that takes a custom RPC URL, though not yet tried in MetaMask or Rabby. Your keys stay in it">
               <div className="add">
                 <Choice name="Network" className="chain" value={chain} options={CHAINS} onChoose={setChain} />
                 <button type="button" className="solid" onClick={() => void add()}>Add to my wallet</button>

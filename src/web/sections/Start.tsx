@@ -67,7 +67,7 @@ export function Start({ system, onChoose }: { system: System; onChoose: (system:
       <div className="rig">
         <HeroStage route="nym" trip={0} />
         <div className="wrap ends">
-          <p><span>Your wallet</span><code>{YOUR_IP}</code></p>
+          <p><span>Example wallet</span><code>{YOUR_IP}</code></p>
           <p className="mid"><span><img src={LOGOS.nym} alt="" width="18" height="18" />Nym mixnet</span></p>
           <p><span><img src={LOGOS.bnb} alt="" width="18" height="18" />BNB Chain server sees</span><code className="nym">{EXIT_IP}</code></p>
         </div>
