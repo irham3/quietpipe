@@ -27,9 +27,9 @@ jobs:
         with:
           node-version: 24
       - run: npx --yes pnpm@12.18.0 install --frozen-lockfile
-      - run: npx pnpm lint
-      - run: npx pnpm test
-      - run: npx pnpm build
+      - run: npx --yes pnpm@12.18.0 lint
+      - run: npx --yes pnpm@12.18.0 test
+      - run: npx --yes pnpm@12.18.0 build
       - run: npx tsx scripts/release.ts
       - uses: actions/upload-artifact@v7
         with:

@@ -33,3 +33,5 @@ if sh < "$DIST/install.sh" 2>"$work/err"; then
   exit 1
 fi
 grep "checksum mismatch" "$work/err"
+"$HOME/.local/bin/quietpipe" --version >/dev/null # the earlier install still works
+[ "$(ls "$HOME/.local/share")" = quietpipe ] || { echo "the installer left files behind" >&2; exit 1; }

@@ -16,6 +16,8 @@ function Install-Quietpipe {
   $from = if ($version) { "$releases/download/$version" } else { "$releases/latest/download" }
   $archive = 'quietpipe-windows-x64.zip'
   $target = Join-Path $env:LOCALAPPDATA 'quietpipe'
+  $new = "$target.new"
+  $old = "$target.old"
   $tmp = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
   New-Item -ItemType Directory $tmp | Out-Null
   try {
@@ -25,14 +27,23 @@ function Install-Quietpipe {
     $line = Get-Content "$tmp\SHA256SUMS" | Where-Object { $_.EndsWith("  $archive") }
     if (-not $line) { throw "SHA256SUMS does not list $archive" }
     if ((Get-FileHash "$tmp\$archive" -Algorithm SHA256).Hash -ne $line.Split(' ')[0]) { throw "checksum mismatch for $archive" }
-    Expand-Archive "$tmp\$archive" $tmp
+    # Unpacked next to the old one, so a failure at any point leaves the old one working.
+    if (Test-Path $new) { Remove-Item $new -Recurse -Force }
+    Expand-Archive "$tmp\$archive" $new
+    & "$new\quietpipe\quietpipe.cmd" --version | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'the program does not start on this system' }
 
     if (Test-Path $target) {
-      try { Remove-Item $target -Recurse -Force } catch { throw 'Quietpipe is still running. Stop it with Ctrl+C, then install again' }
+      if (Test-Path $old) { Remove-Item $old -Recurse -Force }
+      try { Move-Item $target $old } catch { throw 'Quietpipe is still running. Stop it with Ctrl+C, then install again' }
     }
-    Move-Item "$tmp\quietpipe" $target
+    try { Move-Item "$new\quietpipe" $target } catch {
+      if (Test-Path $old) { Move-Item $old $target }
+      throw
+    }
+    if (Test-Path $old) { Remove-Item $old -Recurse -Force }
   } finally {
-    Remove-Item $tmp -Recurse -Force
+    Remove-Item $tmp, $new -Recurse -Force -ErrorAction SilentlyContinue
   }
 
   # Read unexpanded, so entries such as %USERPROFILE%\bin survive being written back.

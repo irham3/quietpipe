@@ -71,18 +71,34 @@ async function serve(network: Network, port: number): Promise<void> {
   say('Opening a Nym route. It usually takes under a minute, sometimes two.');
   const opened = openRoute(network);
   let silent = 0;
+  let leaving = false;
+  const pending = new Set<Promise<Response>>();
+  /** Lets open calls finish or time out first, so nobody loses the answer to a payment without a word. */
+  const leave = async () => {
+    if (leaving) return;
+    leaving = true;
+    server.close();
+    await Promise.allSettled(pending);
+    // Leaves time for the last answers to reach their callers.
+    await wait(200);
+    process.exit(DEAD_ROUTE);
+  };
   const send: FetchLike = async (url, init) => {
     // Calls that arrive early wait for the route.
     await opened;
+    if (leaving) throw new Error('this route is being replaced');
+    const call = within(ANSWER_LIMIT, mixFetch(url, init));
+    pending.add(call);
     try {
-      const reply = await within(ANSWER_LIMIT, mixFetch(url, init));
+      const reply = await call;
       silent = 0;
       return reply;
     } catch (error) {
       silent += 1;
-      // Leaves time for this error to reach the caller.
-      if (silent >= 2) void wait(200).then(() => process.exit(DEAD_ROUTE));
+      if (silent >= 2) void leave();
       throw error;
+    } finally {
+      pending.delete(call);
     }
   };
   const handle = createHandler(network.rpcUrl, send, say);

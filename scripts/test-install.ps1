@@ -21,3 +21,6 @@ $refused = $false
 try { Invoke-Expression $installer } catch { $refused = "$_" -like '*checksum mismatch*' }
 if (-not $refused) { throw 'a changed archive was installed' }
 Write-Host 'a changed archive is refused'
+quietpipe --version | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'the earlier install stopped working' }
+if (Get-ChildItem "$env:LOCALAPPDATA\quietpipe.*") { throw 'the installer left files behind' }

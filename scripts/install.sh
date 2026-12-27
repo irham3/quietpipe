@@ -65,8 +65,16 @@ main() {
   "$tmp/quietpipe/quietpipe" --version >/dev/null || fail "the program does not start on this system"
 
   mkdir -p "$(dirname "$data")" "$bin"
-  rm -rf "${data:?}"
-  mv "$tmp/quietpipe" "$data"
+  # Copied next to the old one first, so a full disk or Ctrl+C leaves the old one working.
+  trap 'rm -rf "$tmp" "$data.new"' EXIT
+  rm -rf "${data:?}.new" "${data:?}.old"
+  mv "$tmp/quietpipe" "$data.new"
+  if [ -e "$data" ]; then mv "$data" "$data.old"; fi
+  if ! mv "$data.new" "$data"; then
+    if [ -e "$data.old" ]; then mv "$data.old" "$data"; fi
+    fail "could not write to $data"
+  fi
+  rm -rf "${data:?}.old"
   ln -sf "$data/quietpipe" "$bin/quietpipe"
 
   echo "Installed Quietpipe $("$bin/quietpipe" --version)"
