@@ -76,8 +76,8 @@ async function serve(network: Network, port: number): Promise<void> {
   /** Lets open calls finish or time out first, so nobody loses the answer to a payment without a word. */
   const leave = async () => {
     if (leaving) return;
+    // The port stays taken while waiting, so no other program can answer the wallet on it.
     leaving = true;
-    server.close();
     await Promise.allSettled(pending);
     // Leaves time for the last answers to reach their callers.
     await wait(200);
