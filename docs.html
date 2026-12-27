@@ -62,7 +62,7 @@
           <pre><code>quietpipe proxy bsc</code></pre>
           <p>It works once it says “Ready”. Leave the window open while you use it, and press Ctrl+C to stop. If a Nym route goes silent, the proxy opens another one by itself. It never falls back to a direct request.</p>
           <h3 id="files">Or download a file</h3>
-          <p>Unpack it anywhere and run <code>./quietpipe proxy bsc</code> inside the folder, or <code>.\quietpipe proxy bsc</code> on Windows. Compare it with <a href="https://github.com/irham3/quietpipe/releases/latest/download/SHA256SUMS">SHA256SUMS</a>, which the install lines do for you.</p>
+          <p>Unpack it anywhere and run <code>./quietpipe proxy bsc</code> inside the folder, or <code>.\quietpipe proxy bsc</code> on Windows. Compare it with <a href="https://github.com/irham3/quietpipe/releases/latest/download/SHA256SUMS">SHA256SUMS</a>, which the install lines do for you: <code>shasum -a 256</code> and the file name on macOS, <code>sha256sum</code> on Linux, <code>Get-FileHash</code> on Windows.</p>
           <table><thead><tr><th scope="col">System</th><th scope="col">Processor</th><th scope="col">File</th></tr></thead><tbody>
             <tr><th scope="row">macOS</th><td data-head="Processor">Apple silicon</td><td data-head="File"><a href="https://github.com/irham3/quietpipe/releases/latest/download/quietpipe-macos-arm64.tar.gz">quietpipe-macos-arm64.tar.gz</a></td></tr>
             <tr><th scope="row">macOS</th><td data-head="Processor">Intel</td><td data-head="File"><a href="https://github.com/irham3/quietpipe/releases/latest/download/quietpipe-macos-x64.tar.gz">quietpipe-macos-x64.tar.gz</a></td></tr>
@@ -70,12 +70,13 @@
             <tr><th scope="row">Linux</th><td data-head="Processor">x64</td><td data-head="File"><a href="https://github.com/irham3/quietpipe/releases/latest/download/quietpipe-linux-x64.tar.gz">quietpipe-linux-x64.tar.gz</a></td></tr>
             <tr><th scope="row">Linux</th><td data-head="Processor">ARM64</td><td data-head="File"><a href="https://github.com/irham3/quietpipe/releases/latest/download/quietpipe-linux-arm64.tar.gz">quietpipe-linux-arm64.tar.gz</a></td></tr>
           </tbody></table>
-          <p>Each file was run on its own system in <a href="https://github.com/irham3/quietpipe/actions/workflows/release-files.yml">a public workflow</a>. The Linux files need glibc, so they do not run on Alpine. They are not signed by Apple or Microsoft.</p>
+          <p>Each file was run on its own system in <a href="https://github.com/irham3/quietpipe/actions/workflows/release-files.yml">a public workflow</a>. The Linux files need glibc, so they do not run on Alpine. They are not signed by Apple or Microsoft, so a file from the browser may be stopped with a warning. Use the install line in that case.</p>
           <h3>Update or remove</h3>
-          <p>Run the install line again to update. To remove Quietpipe on macOS or Linux:</p>
+          <p>Run the install line again to update. To remove Quietpipe, stop it with Ctrl+C. Then, on macOS or Linux:</p>
           <pre><code>rm -r ~/.local/share/quietpipe ~/.local/bin/quietpipe</code></pre>
-          <p>Stop it with Ctrl+C first. On Windows:</p>
+          <p>On Windows:</p>
           <pre><code>Remove-Item -Recurse "$env:LOCALAPPDATA\quietpipe"</code></pre>
+          <p>If you downloaded a file instead, delete the folder you unpacked. In both cases, remove the network from your wallet too.</p>
           <p>In a terminal that says <code>quietpipe</code> is not found, use the full path <code>~/.local/bin/quietpipe</code>. The commands below are the same on every system.</p>
         </section>
 

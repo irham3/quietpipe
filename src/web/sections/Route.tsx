@@ -7,8 +7,8 @@ import { PLATE_WIDTH, ROUTE } from '../scene/rig';
 
 const STEPS = [
   { name: 'Quietpipe', ip: 'Knows it', request: 'Knows it', text: 'Quietpipe seals the request on your device. Its direct way out is closed.' },
-  { name: 'Entry gateway', logo: LOGOS.nym, ip: 'Sees it', request: 'Sealed', text: 'Nym’s first relay sees your IP, but not what you are asking or who for.' },
-  { name: 'Mix nodes', logo: LOGOS.nym, ip: 'Hidden', request: 'Sealed', text: 'Three relays shuffle your request with other people’s.' },
+  { name: 'Entry gateway', logo: LOGOS.nym, ip: 'Sees it', request: 'Encrypted', text: 'Nym’s first relay sees your IP, but not what you are asking or who for.' },
+  { name: 'Mix nodes', logo: LOGOS.nym, ip: 'Hidden', request: 'Encrypted', text: 'Three relays shuffle your request with other people’s.' },
   { name: 'Exit', logo: LOGOS.nym, ip: 'Hidden', request: 'Destination', text: 'Nym’s last relay delivers the request from its own address.' },
   { name: 'BNB Chain server', logo: LOGOS.bnb, ip: 'Sees Nym’s', request: 'Reads it', text: 'The server answers as usual. If the route fails, Quietpipe never goes direct.' },
 ] as const;
@@ -36,7 +36,7 @@ export function Route() {
             <img className="photo" src="/scene/route.webp" alt="" width={PLATE_WIDTH} height={ROUTE.height} loading="lazy" />
             <img ref={capsule} className="own" src="/scene/route-capsule.webp" alt="" width={ROUTE.capsuleWidth} height={ROUTE.height} loading="lazy" />
             <img className="photo" src="/scene/route-front.webp" alt="" width={PLATE_WIDTH} height={ROUTE.height} loading="lazy" />
-            <span className="capped">Direct way out, capped</span>
+            <span className="capped">Direct way, blocked</span>
           </div>
           <div className="stops">
             {STEPS.map((s, i) => (

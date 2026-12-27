@@ -128,7 +128,7 @@ export function Lookup({ wallet }: { wallet: WalletState }) {
         {/* A capsule leaves with the first request of each lookup. */}
         <HeroStage route={route} trip={shown?.exchanges.length ? shown.run : (shown?.run ?? 0) - 1} />
         <div className="wrap ends">
-          <p><span>Your IP</span>{wallet.ownIp && <code>{wallet.ownIp}</code>}</p>
+          <p><span>{wallet.ownIp ? 'Your IP' : 'Your browser'}</span>{wallet.ownIp && <code>{wallet.ownIp}</code>}</p>
           <p className="mid"><span><img src={LOGOS.nym} alt="" width="18" height="18" />{hidden ? 'Nym mixnet' : 'Nym, skipped'}</span></p>
           <p><span><img src={LOGOS.bnb} alt="" width="18" height="18" />BNB Chain server sees</span><code className={route}>{seen}</code></p>
         </div>
@@ -150,9 +150,9 @@ export function Lookup({ wallet }: { wallet: WalletState }) {
                   {shown.exchanges.length === 0 && <li className="none">{stuck ? 'Nothing was sent' : 'The first request leaves when the route opens'}</li>}
                 </ol>
                 {shown.at && <div className="ask">
-                  <div className="say">Compare: sent <Choice name="Route" className={`word ${route}`} value={route} options={ROUTES} onChoose={setRoute} /></div>
+                  <div className="say">If sent <Choice name="Route" className={`word ${route}`} value={route} options={ROUTES} onChoose={setRoute} /></div>
                   <p className="answer" role="status">
-                    <b>{hidden ? 'The server never saw your IP' : 'The server would see your IP'}</b>
+                    <b>{hidden ? 'The BNB Chain server never saw your IP' : 'The BNB Chain server would see your IP'}</b>
                     {hidden || wallet.ownIp
                       ? <span>{hidden ? 'This is how the lookup was sent' : 'Times are medians from our test. Nothing was sent this way'}</span>
                       : <button type="button" className="plain" onClick={() => void wallet.revealOwnIp()}>Show it, by asking ipify.org directly</button>}

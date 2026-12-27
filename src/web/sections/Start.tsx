@@ -36,7 +36,7 @@ function InBrowser() {
         <Choice name="Network" className="chain" value={chain} options={CHAINS} onChoose={setChain} />
         <button type="submit" className="solid">Look up</button>
       </div>
-      <p id="start-hint" className={wrong ? 'wrong' : undefined} role="status">{wrong ? 'Not an address. It is 0x and 40 characters.' : 'Free, and no wallet or account needed'}</p>
+      <p id="start-hint" className={wrong ? 'wrong' : undefined} role="status">{wrong ? 'Not an address. It is 0x and 40 characters.' : <>Free, no wallet needed. <a href="/docs#outside">What we can see</a></>}</p>
     </form>
   );
 }

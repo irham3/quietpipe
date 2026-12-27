@@ -166,3 +166,13 @@ header nav [aria-current] {
     color: var(--mid);
   }
 }
+@media (max-width: 639px) {
+  .toc a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .docs pre .copy {
+    min-height: 44px;
+  }
+}

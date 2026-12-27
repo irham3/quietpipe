@@ -21,7 +21,7 @@ async function addNetwork({ chainId, name, explorer, testnet }: Network): Promis
       method: 'wallet_addEthereumChain',
       params: [{ chainId: `0x${chainId.toString(16)}`, chainName: `${name} through Nym`, nativeCurrency, rpcUrls: [PROXY], blockExplorerUrls: [explorer] }],
     });
-    return `Your wallet accepted ${name}. Check in its network settings that it uses ${PROXY}.`;
+    return `Your wallet accepted ${name}. Open it on that network, and each request shows up in the window from step 2. If none does, check that the network uses ${PROXY}.`;
   } catch (error) {
     if (error && typeof error === 'object' && 'code' in error && error.code === 4001) return 'You declined it in your wallet, so nothing changed.';
     const said = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' ? error.message : 'no reason given';
@@ -46,7 +46,7 @@ export function Tools({ system }: { system: System }) {
     <section className="tools" id="wallet" aria-labelledby="tools-title">
       <div className="wrap">
         <h2 id="tools-title">Put your own wallet behind Nym</h2>
-        <p className="tools-lead">A small free program on your computer passes your wallet’s requests through Nym.</p>
+        <p className="tools-lead">A small free program on your computer passes your wallet’s blockchain requests through Nym. Prices and phishing lists the wallet loads itself still go out directly.</p>
         <div className="term">
           <div className="body">
             <Step title="1. Install" note={terminal}><Command text={install} /></Step>
@@ -60,8 +60,7 @@ export function Tools({ system }: { system: System }) {
                 <button type="button" className="solid" onClick={() => void add()}>Add to my wallet</button>
                 <Copy text={PROXY} label={PROXY.slice(7)} />
               </div>
-              {result && <p role="status">{result}</p>}
-              <p>Open your wallet on that network. Each request shows up in the window from step 2.</p>
+              <p role="status">{result ?? 'Then open your wallet on that network. Each request shows up in the window from step 2.'}</p>
             </Step>
           </div>
           <p className="more"><a href="/docs">Read the docs</a> for adding it by hand, Foundry, your own code, updates and removal.</p>
