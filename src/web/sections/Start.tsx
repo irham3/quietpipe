@@ -21,6 +21,7 @@ function InBrowser() {
     const address = field(new FormData(event.currentTarget), 'address');
     if (address && !isAddress(address)) {
       setWrong(true);
+      event.currentTarget.querySelector('input')?.focus();
       return;
     }
     if (isAddress(address)) handOver({ network: NETWORKS.find(({ id }) => id === chain) ?? MAINNET, address, tries: 0 });
@@ -35,7 +36,7 @@ function InBrowser() {
         <Choice name="Network" className="chain" value={chain} options={CHAINS} onChoose={setChain} />
         <button type="submit" className="solid">Look up</button>
       </div>
-      <p id="start-hint" role="status">{wrong ? 'Not an address. It is 0x and 40 characters.' : 'No wallet or account needed'}</p>
+      <p id="start-hint" className={wrong ? 'wrong' : undefined} role="status">{wrong ? 'Not an address. It is 0x and 40 characters.' : 'Free, and no wallet or account needed'}</p>
     </form>
   );
 }
@@ -61,7 +62,7 @@ export function Start({ system, onChoose }: { system: System; onChoose: (system:
     <section className="hero" aria-labelledby="hero-title">
       <div className="wrap intro">
         <h1 id="hero-title">Hide your IP from BNB&nbsp;Chain servers</h1>
-        <p>Quietpipe sends your wallet’s requests through the Nym mixnet, so the server sees Nym’s address instead of yours.</p>
+        <p>Your wallet shows servers your IP address. Quietpipe sends its requests through the Nym mixnet, a network of relays, so they see Nym’s IP instead.</p>
       </div>
       <div className="rig">
         <HeroStage route="nym" trip={0} />

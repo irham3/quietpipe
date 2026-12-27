@@ -74,8 +74,8 @@ export interface WalletState {
   payment?: Payment;
   look: (network: Network, address: `0x${string}`) => void;
   forget: () => void;
-  /** Reloads the page for another route, and asks again there if a lookup was cut short. */
-  retry: () => void;
+  /** Reloads the page for another route, and asks there: for `next`, or for the lookup that was cut short. */
+  retry: (next?: Omit<Ask, 'tries'>) => void;
   revealOwnIp: () => Promise<void>;
   pay: (network: Network, transfer: Transfer) => Promise<void>;
   /** Looks for the receipt of a payment whose outcome is still open. */
@@ -122,6 +122,9 @@ export function useWallet(): WalletState {
   const [ownIp, setOwnIp] = useState<string>();
   const [payment, setPayment] = useState(savedPayment);
   const cutShort = useRef<Ask>(undefined);
+  /** Counts lookups and clears, so an older one that is still running can tell it was replaced. */
+  const turn = useRef(0);
+  const refreshing = useRef(false);
 
   const requestOn = useMemo(() => (network: Network) => {
     const rpc = createRpc({ url: network.rpcUrl, send: mixSend, onFlow: logFlow });
@@ -137,14 +140,18 @@ export function useWallet(): WalletState {
     };
   }, []);
 
-  const retry = useCallback(() => {
-    if (cutShort.current) handOver(cutShort.current);
+  const retry = useCallback((next?: Omit<Ask, 'tries'>) => {
+    const ask = next ? { ...next, tries: 0 } : cutShort.current;
+    if (ask) handOver(ask);
     window.location.reload();
   }, []);
 
   /** `refresh` keeps the last answers on screen until every new one is in. */
   const ask = useCallback(async ({ network, address, tries }: Ask, refresh = false) => {
-    setBusy(true);
+    const mine = ++turn.current;
+    const current = () => turn.current === mine;
+    if (refresh) refreshing.current = true;
+    else setBusy(true);
     setLookup((last) => (refresh && last ? last : { run: (last?.run ?? 0) + 1, network, address, tries, exchanges: [] }));
     try {
       // Start the tunnel first so its setup time is not billed to the first call.
@@ -154,7 +161,7 @@ export function useWallet(): WalletState {
       const seen = sourceIp(mixSend).then(
         (ip) => {
           logFlow({ label: 'source IP', host, route: 'mixnet', ms: 0, ok: true });
-          if (!refresh) setLookup((current) => current && { ...current, ip });
+          if (!refresh && current()) setLookup((last) => last && { ...last, ip });
           return ip;
         },
         () => {
@@ -165,22 +172,25 @@ export function useWallet(): WalletState {
       let answers: Exchange[] = [];
       const answered = await readAll(network, address, (exchanges) => {
         answers = exchanges;
-        if (!refresh) setLookup((current) => current && { ...current, exchanges });
+        if (!refresh && current()) setLookup((last) => last && { ...last, exchanges });
       });
       if (!answered) throw new Error('the route went quiet');
       const ip = await seen;
       const at = new Date().toISOString();
-      // Cleared in the meantime: then the answers must not come back.
-      setLookup((current) => current && { run: current.run + (refresh ? 1 : 0), network, address, exchanges: answers, ip, at });
+      // Cleared or replaced in the meantime: then these answers must not come back.
+      if (!current()) return;
+      setLookup((last) => last && { run: last.run + (refresh ? 1 : 0), network, address, exchanges: answers, ip, at });
       setQuiet(false);
     } catch {
+      if (!current()) return;
       setQuiet(true);
       if (refresh) return;
       cutShort.current = { network, address, tries: tries + 1 };
       // Without a connection every route fails, so another one would not help.
       if (tries < MAX_TRIES && navigator.onLine) retry();
     } finally {
-      setBusy(false);
+      if (refresh) refreshing.current = false;
+      else setBusy(false);
     }
   }, [retry]);
 
@@ -202,12 +212,13 @@ export function useWallet(): WalletState {
   useEffect(() => {
     if (!run || !at || busy || quiet || !network || !address) return;
     const timer = window.setInterval(() => {
-      if (!document.hidden) void ask({ network, address, tries: 0 }, true);
+      if (!document.hidden && !refreshing.current) void ask({ network, address, tries: 0 }, true);
     }, REFRESH_EVERY);
     return () => { window.clearInterval(timer); };
   }, [run, at, busy, quiet, network, address, ask]);
 
   function forget() {
+    turn.current += 1;
     saveLookup(undefined);
     setLookup(undefined);
   }
@@ -219,19 +230,21 @@ export function useWallet(): WalletState {
       logFlow({ label: 'source IP', host, route: 'clearnet', reason: 'Direct baseline you asked for.', ms: 0, ok: true });
       setOwnIp(ip);
     } catch (error) {
-      setOwnIp(`unknown (${message(error)})`);
+      console.warn('Direct check failed:', message(error));
+      setOwnIp('not known, ipify.org did not answer');
     }
   }
 
+  /** A payment is kept once it has a hash. Without one, nothing left the page. */
   function update(next: Payment) {
-    savePayment(next);
+    if (next.hash) savePayment(next);
     setPayment(next);
   }
 
   async function pay(network: Network, transfer: Transfer) {
     let hash: `0x${string}` | undefined;
     setBusy(true);
-    update({ network, status: 'Connecting to Nym, then checking the balance' });
+    update({ network, status: 'Opening a Nym route, then checking the balance. This can take a minute' });
     try {
       await openTunnel();
       const request = requestOn(network);
@@ -250,7 +263,15 @@ export function useWallet(): WalletState {
       });
       update({ network, hash, done: true, status: outcome(receipt) });
     } catch (error) {
-      update({ network, hash, status: hash ? `No confirmation yet: ${message(error)}` : `Not sent. ${error instanceof RpcError || error instanceof BaseError ? message(error) : 'This Nym route went silent, so try another'}` });
+      console.warn('Payment:', message(error));
+      if (hash && !(error instanceof RpcError)) {
+        update({ network, hash, status: 'Sent, but not seen in a block yet. Check for the receipt before you send again' });
+        return;
+      }
+      // Without a hash nothing was sent, and an RPC error after one means the network refused it.
+      savePayment(undefined);
+      const reason = error instanceof RpcError || error instanceof BaseError ? message(error).replace(/\.$/, '') : 'This Nym route went silent, so try another';
+      update({ network, status: `Not sent. ${reason}` });
     } finally {
       setBusy(false);
     }
@@ -266,7 +287,8 @@ export function useWallet(): WalletState {
       const receipt = (await requestOn(network)({ method: 'eth_getTransactionReceipt', params: [hash] })) as { status: string; blockNumber: string } | null;
       update(receipt ? { network, hash, done: true, status: outcome({ status: receipt.status === '0x1' ? 'success' : 'reverted', blockNumber: BigInt(receipt.blockNumber) }) } : { ...payment, status: 'Not in a block yet. Check again in a minute' });
     } catch (error) {
-      setPayment({ ...payment, status: `No answer: ${message(error)}` });
+      console.warn('Receipt:', message(error));
+      setPayment({ ...payment, status: 'No answer from the server. Your payment is unchanged, so check again' });
     } finally {
       setBusy(false);
     }

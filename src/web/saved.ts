@@ -39,9 +39,8 @@ export function savedLookup(): Lookup | undefined {
   return { run: 0, network, address, exchanges, at, ip: typeof ip === 'string' ? ip : undefined };
 }
 
-/** Only a payment with a hash is worth keeping: nothing else left the page. */
-export function savePayment(payment: Payment): void {
-  if (payment.hash) write(PAYMENT, { ...payment, network: payment.network.id });
+export function savePayment(payment: Payment | undefined): void {
+  write(PAYMENT, payment && { ...payment, network: payment.network.id });
 }
 
 export function savedPayment(): Payment | undefined {

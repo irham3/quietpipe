@@ -18,6 +18,8 @@ const CHAINS = BY_USE.map(({ id, name }) => ({ value: id, text: name }));
 const SAMPLE: Result = { run: 0, network: DEFAULT_NETWORK, address: getAddress(sample.address), ip: sample.ip, exchanges: sample.exchanges, at: sample.at };
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
 function took({ label, sentAt, gotAt }: Exchange, route: HeroRoute): string {
   // This page cannot send directly, so those times are medians of our measured run.
   if (route === 'direct') return ms(FLOWS.find((flow) => flow.label === (label.endsWith('(BEP-20)') ? 'WBNB balance (BEP-20)' : label))?.direct ?? 0);
@@ -59,14 +61,19 @@ function Seconds() {
   return <>{seconds} s</>;
 }
 
+/** Says what is going on, for how long, and what is normal. */
+function Waiting({ doing, usual }: { doing: string; usual: string }) {
+  return <>{doing}, <Seconds />. {usual}</>;
+}
+
 function Status({ wallet, shown }: { wallet: WalletState; shown?: Result }) {
   const { tunnel } = useNet();
   if (tunnel.status === 'failed') return `No route: ${tunnel.error}`;
   if (wallet.quiet) return shown?.at ? `Route went silent. Read ${when(shown.at)}` : 'This route went silent';
-  if (tunnel.status === 'starting') return <>{shown?.tries ? 'The last route was silent. Opening another' : 'Opening a Nym route'}, <Seconds />. Usually 15 to 52 s</>;
-  if (shown === SAMPLE) return `An example recorded on ${when(sample.at)}`;
+  if (tunnel.status === 'starting') return <Waiting doing={shown?.tries ? 'Trying another route' : 'Opening a Nym route'} usual="Usually 15 to 52 s" />;
+  if (shown === SAMPLE) return `Example from ${day(sample.at)}: ${SAMPLE.address.slice(0, 6)}…${SAMPLE.address.slice(-4)}, ${SAMPLE.network.name}`;
   if (shown?.at) return `Read ${when(shown.at)}`;
-  return shown ? 'Asking the server through Nym' : '';
+  return shown ? <Waiting key="ask" doing="Asking" usual="The first answer can take 40 s" /> : '';
 }
 
 export function Lookup({ wallet }: { wallet: WalletState }) {
@@ -92,14 +99,23 @@ export function Lookup({ wallet }: { wallet: WalletState }) {
 
   function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const typed = field(new FormData(event.currentTarget), 'address');
     const valid = isAddress(typed);
     setWrong(!valid);
-    if (!valid) return;
+    if (!valid) {
+      input.current?.focus();
+      return;
+    }
+    const network = NETWORKS.find(({ id }) => id === chain) ?? MAINNET;
+    if (stuck) {
+      wallet.retry({ network, address: typed });
+      return;
+    }
     setExample(false);
     setRoute('nym');
     setOpen(undefined);
-    wallet.look(NETWORKS.find(({ id }) => id === chain) ?? MAINNET, typed);
+    wallet.look(network, typed);
   }
 
   return (
@@ -121,10 +137,8 @@ export function Lookup({ wallet }: { wallet: WalletState }) {
             <form className="find" onSubmit={submit} noValidate>
               <input ref={input} name="address" aria-label="Wallet address" placeholder="0x address on BNB Chain" defaultValue={address} spellCheck={false} autoComplete="off" aria-invalid={wrong} aria-describedby="find-status" />
               <Choice name="Network" className="chain" value={chain} options={CHAINS} onChoose={setChain} />
-              {stuck
-                ? <button type="button" className="solid" onClick={wallet.retry}>Try another route</button>
-                : <button type="submit" className="solid" disabled={busy}>{busy ? 'Looking up' : 'Look up'}</button>}
-              <p className="state" role="status" id="find-status">{wrong ? 'Not an address. It is 0x and 40 characters.' : <Status wallet={wallet} shown={shown} />}</p>
+              <button type="submit" className="solid" disabled={busy}>{stuck ? 'Try another route' : busy ? 'Looking up' : 'Look up'}</button>
+              <p className={wrong ? 'state wrong' : 'state'} role="status" id="find-status">{wrong ? 'Not an address. It is 0x and 40 characters.' : <Status wallet={wallet} shown={shown} />}</p>
             </form>
             {shown ? (
               <>
@@ -140,7 +154,7 @@ export function Lookup({ wallet }: { wallet: WalletState }) {
                   <p className="answer" role="status">
                     <b>{hidden ? 'The server never saw your IP' : 'The server would see your IP'}</b>
                     {hidden || wallet.ownIp
-                      ? <span>{hidden ? 'This is how the lookup was sent' : 'Shown for comparison, nothing was sent this way'}</span>
+                      ? <span>{hidden ? 'This is how the lookup was sent' : 'Times are medians from our test. Nothing was sent this way'}</span>
                       : <button type="button" className="plain" onClick={() => void wallet.revealOwnIp()}>Show it, by asking ipify.org directly</button>}
                   </p>
                 </div>}

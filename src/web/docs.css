@@ -116,6 +116,12 @@ header nav [aria-current] {
 .docs tbody th {
   font-weight: 600;
 }
+.docs ol {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0 0 22px;
+  list-style: decimal;
+}
 .docs ul {
   display: grid;
   gap: 8px;

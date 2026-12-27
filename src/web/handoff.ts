@@ -18,9 +18,9 @@ export function takeAsk(): Ask | undefined {
   try {
     const text = sessionStorage.getItem(KEY);
     sessionStorage.removeItem(KEY);
-    const { network: id, address, tries } = JSON.parse(text ?? '{}') as { network?: string; address?: string; tries?: number };
+    const { network: id, address, tries } = { ...(JSON.parse(text ?? '{}') as Record<string, unknown> | null) };
     const network = NETWORKS.find((n) => n.id === id);
-    return network && address && isAddress(address) ? { network, address, tries: Number(tries) || 0 } : undefined;
+    return network && typeof address === 'string' && isAddress(address) ? { network, address, tries: Number(tries) || 0 } : undefined;
   } catch {
     return undefined;
   }

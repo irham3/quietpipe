@@ -9,7 +9,7 @@ export function Footer() {
           <a href="/docs">Docs</a>
           <a href={REPO}>GitHub</a>
           <a href={`${REPO}/blob/main/ROUTING-REPORT.md`}>Routing report</a>
-          <a href={`${REPO}/blob/main/THREAT-MODEL.md`}>Threat model</a>
+          <a href={`${REPO}/blob/main/SECURITY.md`}>Security</a>
         </nav>
       </div>
     </footer>

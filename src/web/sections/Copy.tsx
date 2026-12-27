@@ -7,7 +7,7 @@ export function Copy({ text, label = 'Copy' }: { text: string; label?: string })
     setState(next);
     window.setTimeout(() => { setState(undefined); }, 1600);
   };
-  const copy = () => { void navigator.clipboard.writeText(text).then(() => { show('Copied'); }, () => { show('Select it'); }); };
+  const copy = () => { void navigator.clipboard.writeText(text).then(() => { show('Copied'); }, () => { show('Not copied'); }); };
   return (
     <button type="button" className="copy" onClick={copy}>
       {state === 'Copied' ? <CheckIcon weight="bold" aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}<span aria-live="polite">{state ?? label}</span>

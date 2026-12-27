@@ -23,6 +23,7 @@ async function addNetwork({ chainId, name, explorer, testnet }: Network): Promis
     });
     return `Your wallet accepted ${name}. Check in its network settings that it uses ${PROXY}.`;
   } catch (error) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 4001) return 'You declined it in your wallet, so nothing changed.';
     const said = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' ? error.message : 'no reason given';
     return `The wallet said no: ${said.replace(/\.$/, '')}. Is step 2 still running?`;
   }
@@ -35,29 +36,35 @@ function Step({ title, note, children }: { title: string; note: string; children
 export function Tools({ system }: { system: System }) {
   const [chain, setChain] = useState(MAINNET.id);
   const [result, setResult] = useState<string>();
+  async function add() {
+    setResult('Answer the question in your wallet. Nothing there? Press the button again.');
+    setResult(await addNetwork(network));
+  }
   const network = NETWORKS.find(({ id }) => id === chain) ?? MAINNET;
   const { install, program, terminal } = SYSTEMS[system];
   return (
     <section className="tools" id="wallet" aria-labelledby="tools-title">
       <div className="wrap">
         <h2 id="tools-title">Put your own wallet behind Nym</h2>
+        <p className="tools-lead">A small free program on your computer passes your wallet’s requests through Nym.</p>
         <div className="term">
           <div className="body">
             <Step title="1. Install" note={terminal}><Command text={install} /></Step>
-            <Step title="2. Start" note="It works once it says “Ready”. Keep the window open">
+            <Step title="2. Start" note="Wait for “Ready”, then keep the window open. Ctrl+C stops it">
               <Command text={`${program} proxy ${chain}`} />
               <pre>{`Ready. Add this network to your wallet, or pass the URL to Foundry:\n\n  RPC URL   ${PROXY}\n  Chain ID  ${network.chainId}`}</pre>
             </Step>
-            <Step title="3. Add to your wallet" note="Tried with Foundry, not yet inside MetaMask or Rabby">
+            <Step title="3. Add to your wallet" note="Any wallet that takes a custom RPC URL. Your keys stay in it">
               <div className="add">
                 <Choice name="Network" className="chain" value={chain} options={CHAINS} onChoose={setChain} />
-                <button type="button" className="solid" onClick={() => void addNetwork(network).then(setResult)}>Add to my wallet</button>
+                <button type="button" className="solid" onClick={() => void add()}>Add to my wallet</button>
                 <Copy text={PROXY} label={PROXY.slice(7)} />
               </div>
               {result && <p role="status">{result}</p>}
+              <p>Open your wallet on that network. Each request shows up in the window from step 2.</p>
             </Step>
           </div>
-          <p className="more"><a href="/docs">Read the docs</a> for Foundry, your own code, updates and removal.</p>
+          <p className="more"><a href="/docs">Read the docs</a> for adding it by hand, Foundry, your own code, updates and removal.</p>
         </div>
       </div>
     </section>

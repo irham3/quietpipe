@@ -20,12 +20,16 @@ function problemWith(to: string, amount: string): string | undefined {
 export function Wallet({ wallet }: { wallet: WalletState }) {
   const { account, busy, payment } = wallet;
   const { tunnel } = useNet();
+  const stuck = wallet.quiet || tunnel.status === 'failed';
+  /** Sent, with an outcome nobody has seen yet. */
+  const unsettled = payment?.hash !== undefined && !payment.done;
   const [chain, setChain] = useState(DEFAULT_NETWORK.id);
   const [problem, setProblem] = useState<string>();
   const network = NETWORKS.find(({ id }) => id === chain) ?? DEFAULT_NETWORK;
 
   function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy || stuck) return;
     const form = new FormData(event.currentTarget);
     const [to, amount] = [field(form, 'to'), field(form, 'amount')];
     const wrong = problemWith(to, amount);
@@ -49,16 +53,16 @@ export function Wallet({ wallet }: { wallet: WalletState }) {
           <div className="pick"><span>Network</span><Choice name="Network" className="chain" value={chain} options={TESTNETS} onChoose={setChain} /></div>
           <label>To<input name="to" defaultValue={account.address} spellCheck={false} autoComplete="off" /></label>
           <label>Amount in test BNB<input name="amount" defaultValue="0.0001" inputMode="decimal" autoComplete="off" /></label>
-          {wallet.quiet || tunnel.status === 'failed'
-            ? <button type="button" className="solid" onClick={wallet.retry}>Try another route</button>
-            : <button type="submit" className="solid" disabled={busy}>Send through Nym</button>}
           {(problem ?? payment) && (
-            <p role="status" className="sent">
+            <p role="status" className={problem ? 'sent wrong' : 'sent'}>
               {problem ?? payment?.status}
               {payment?.hash && !problem && <> <a href={`${payment.network.explorer}/tx/${payment.hash}`} rel="noreferrer" target="_blank">View on the explorer (it sees your IP)</a></>}
             </p>
           )}
-          {!problem && payment?.hash && !payment.done && !busy && <button type="button" className="quiet" onClick={() => void wallet.checkPayment()}>Check for the receipt</button>}
+          {stuck
+            ? <button type="button" className="solid" onClick={() => { wallet.retry(); }}>Try another route</button>
+            : unsettled && <button type="button" className="solid" disabled={busy} onClick={() => void wallet.checkPayment()}>Check for the receipt</button>}
+          {!stuck && <button type="submit" className={unsettled ? 'quiet' : 'solid'} disabled={busy}>{busy ? 'Working' : unsettled ? 'Send another payment' : 'Send through Nym'}</button>}
         </form>
         <Proof />
       </div>
