@@ -7,7 +7,7 @@ import { createRpc, type FetchLike, type RpcArgs, RpcError } from '../core/rpc';
 import { walletReads } from '../core/wallet';
 import { type Ask, handOver, takeAsk } from './handoff';
 import { logFlow, message, mixSend, nativeFetch, openTunnel } from './net';
-import { savedLookup, savedPayment, saveLookup, savePayment } from './saved';
+import { onLookupCleared, saveLookup, savePayment, savedLookup, savedPayment } from './saved';
 
 const KEY = 'quietpipe.testnet-key';
 /** First answers have taken up to 38 s, so a route silent for this long is dead. */
@@ -217,11 +217,14 @@ export function useWallet(): WalletState {
     return () => { window.clearInterval(timer); };
   }, [run, at, busy, quiet, network, address, ask]);
 
-  function forget() {
+  const forget = useCallback(() => {
     turn.current += 1;
     saveLookup(undefined);
     setLookup(undefined);
-  }
+  }, []);
+
+  // Cleared in another tab: this one would otherwise save it again with its next refresh.
+  useEffect(() => onLookupCleared(forget), [forget]);
 
   async function revealOwnIp() {
     const host = new URL(ECHO_URL).host;
@@ -243,6 +246,12 @@ export function useWallet(): WalletState {
 
   async function pay(network: Network, transfer: Transfer) {
     let hash: `0x${string}` | undefined;
+    const earlier = payment?.hash && !payment.done ? payment : undefined;
+    // A payment that never left must not hide an earlier one that is still on its way.
+    const notSent = (reason: string, empty?: boolean) => {
+      savePayment(earlier);
+      setPayment(earlier ? { ...earlier, status: `Not sent. ${reason} Your earlier payment is not in a block yet` } : { network, empty, status: `Not sent. ${reason}` });
+    };
     setBusy(true);
     update({ network, status: 'Opening a Nym route, then checking the balance. This can take a minute' });
     try {
@@ -250,11 +259,11 @@ export function useWallet(): WalletState {
       const request = requestOn(network);
       const balance = BigInt(String(await request({ method: 'eth_getBalance', params: [account.address, 'latest'] })));
       if (balance === 0n) {
-        update({ network, empty: true, status: 'Not sent. This wallet has no test BNB yet.' });
+        notSent('This wallet has no test BNB yet.', true);
         return;
       }
       if (transfer.value >= balance) {
-        update({ network, status: `Not sent. The wallet has ${amount(balance, 18)} test BNB, and the network fee comes out of it too.` });
+        notSent(`The wallet has ${amount(balance, 18)} test BNB, and the network fee comes out of it too.`);
         return;
       }
       const receipt = await broadcast(request, network, account, transfer, (signed) => {
@@ -269,9 +278,8 @@ export function useWallet(): WalletState {
         return;
       }
       // Without a hash nothing was sent, and an RPC error after one means the network refused it.
-      savePayment(undefined);
       const reason = error instanceof RpcError || error instanceof BaseError ? message(error).replace(/\.$/, '') : 'This Nym route went silent, so try another';
-      update({ network, status: `Not sent. ${reason}` });
+      notSent(`${reason}.`);
     } finally {
       setBusy(false);
     }

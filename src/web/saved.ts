@@ -24,12 +24,25 @@ function read(key: string): Record<string, unknown> {
   }
 }
 
+const optional = (value: object, key: string, type: 'string' | 'number') => {
+  const found: unknown = Reflect.get(value, key);
+  return found === undefined || typeof found === type;
+};
+
 const isExchange = (value: unknown): value is Exchange =>
   typeof value === 'object' && value !== null && 'label' in value && 'request' in value && 'sentAt' in value
-  && typeof value.label === 'string' && typeof value.request === 'string' && typeof value.sentAt === 'number';
+  && typeof value.label === 'string' && typeof value.request === 'string' && typeof value.sentAt === 'number'
+  && optional(value, 'response', 'string') && optional(value, 'value', 'string') && optional(value, 'gotAt', 'number');
 
 export function saveLookup(lookup: Lookup | undefined): void {
   write(LOOKUP, lookup && { ...lookup, network: lookup.network.id });
+}
+
+/** Runs `then` when another tab clears the last lookup. Returns the way to stop listening. */
+export function onLookupCleared(then: () => void): () => void {
+  const listen = ({ key, newValue }: StorageEvent) => { if (key === LOOKUP && newValue === null) then(); };
+  window.addEventListener('storage', listen);
+  return () => { window.removeEventListener('storage', listen); };
 }
 
 export function savedLookup(): Lookup | undefined {
