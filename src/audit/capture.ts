@@ -44,7 +44,9 @@ export async function capture(url: string, address: string, seconds: number) {
         requests.push({ url: socket.url(), method: 'SEND', body: payload.toString(), resourceType: 'websocket' });
       });
     });
-    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 }).catch((error: unknown) => {
+      throw new Error(`${url} did not open. Check the address and your connection`, { cause: error });
+    });
     await page.waitForTimeout(6000);
     await pressConnect(page);
     await page.waitForTimeout(seconds * 1000);

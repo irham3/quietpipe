@@ -4,9 +4,7 @@
 set -eu
 
 DIST="$(cd "$(dirname "$0")/../release" && pwd)"
-archive="$(basename "$DIST"/quietpipe-v*.tar.gz)"
-version="${archive#quietpipe-}"
-export DIST QUIETPIPE_VERSION="${version%.tar.gz}"
+export DIST
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
@@ -18,8 +16,9 @@ while [ $# -gt 2 ]; do shift; done
 cp "$DIST/${2##*/}" "$1"
 SH
 chmod +x "$work/fake/curl"
-export HOME="$work/home dir" PATH="$work/fake:$PATH"
-unset XDG_DATA_HOME QUIETPIPE_BIN_DIR
+# No Node.js of the machine's own on this PATH.
+export HOME="$work/home dir" PATH="$work/fake:/usr/bin:/bin:/usr/sbin:/sbin"
+unset XDG_DATA_HOME QUIETPIPE_BIN_DIR QUIETPIPE_VERSION
 cd "$work/empty"
 
 sh < "$DIST/install.sh"
@@ -28,9 +27,11 @@ sh < "$DIST/install.sh" >/dev/null # installing again replaces the first one
 
 cp -R "$DIST" "$work/bad"
 export DIST="$work/bad"
-echo changed >> "$DIST/$archive"
+for archive in "$DIST"/*.tar.gz; do echo changed >> "$archive"; done
 if sh < "$DIST/install.sh" 2>"$work/err"; then
   echo "a changed archive was installed" >&2
   exit 1
 fi
 grep "checksum mismatch" "$work/err"
+"$HOME/.local/bin/quietpipe" --version >/dev/null # the earlier install still works
+[ "$(ls "$HOME/.local/share")" = quietpipe ] || { echo "the installer left files behind" >&2; exit 1; }

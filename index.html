@@ -20,18 +20,16 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"WebApplication","name":"Quietpipe","url":"https://quietpipe.pages.dev/","applicationCategory":"SecurityApplication","operatingSystem":"Web","description":"Shows which servers learn your IP and wallet address when you use a BNB Chain app, and routes that traffic through the Nym mixnet."}
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Quietpipe","url":"https://quietpipe.pages.dev/","applicationCategory":"SecurityApplication","operatingSystem":"Web, macOS, Windows, Linux","description":"Shows which servers learn your IP and wallet address when you use a BNB Chain app, and routes that traffic through the Nym mixnet."}
     </script>
   </head>
   <body>
     <div id="root">
       <main class="static">
         <h1>Hide your IP from BNB Chain servers</h1>
-        <p>Whenever a wallet checks a balance or pays, a server sees your IP address. Quietpipe is a testnet wallet that sends requests through the Nym mixnet, a network of relays, so the server sees Nym’s address.</p>
-        <p>One visit to PancakeSwap with an empty test wallet showed our IP to 25 other servers. Four of them also got the wallet address. Seven of the nine BNB apps we audited read the wallet, and all seven sent the address to at least one server on another domain.</p>
-        <p>It can’t hide your wallet address from the server that answers, or anything already on the chain. Loading this page and reaching a Nym gateway use your normal connection.</p>
-        <p><a href="./docs.html">Docs</a> <a href="https://github.com/irham3/quietpipe/blob/main/ROUTING-REPORT.md">Routing report</a> <a href="https://github.com/irham3/quietpipe">Source code</a></p>
-        <noscript><p>The wallet, the audit viewer and the animated route need JavaScript.</p></noscript>
+        <p>Your wallet shows servers your IP address. Quietpipe sends its requests through the Nym mixnet, a network of relays, so they see Nym’s IP instead. The server still reads the wallet address you ask about.</p>
+        <p><a href="/app">Open the app</a> <a href="/docs#install">Install it</a> <a href="/docs">Docs</a> <a href="https://github.com/irham3/quietpipe">Source code</a></p>
+        <noscript><p>The app and the pictures on this page need JavaScript. The docs do not.</p></noscript>
       </main>
     </div>
     <script type="module" src="/src/web/main.tsx"></script>

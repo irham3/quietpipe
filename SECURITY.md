@@ -1,6 +1,14 @@
 # Security
 
-Quietpipe is a hackathon prototype. It has had no external audit. Use it with testnet keys only.
+Quietpipe routes requests. It never holds the keys of your own wallet, and the wallet inside the app works on testnets only.
+
+What backs the claims, and can be run again by anyone:
+
+- [ROUTING-REPORT.md](ROUTING-REPORT.md) lists every connection, with raw data and the check for traffic around Nym.
+- `pnpm check-site` uses the built site in Chrome and searches the browser's own network log for a direct connection to a BNB Chain server.
+- Every release file is built and used on its own system in a [public workflow](https://github.com/irham3/quietpipe/actions/workflows/release-files.yml), and the installer compares its SHA-256 checksum.
+
+There has been no outside audit.
 
 ## Reporting a problem
 

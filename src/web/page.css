@@ -351,6 +351,11 @@ a.solid,
   max-width: 15em;
   margin-bottom: 26px;
 }
+.tools-lead {
+  max-width: 62ch;
+  margin: -14px 0 26px;
+  color: #b9c2c7;
+}
 .tools :focus-visible,
 .limits :focus-visible {
   outline-color: #fff;
@@ -589,5 +594,27 @@ a.solid,
   .limits td::before {
     content: attr(data-head) ': ';
     color: var(--mid);
+  }
+}
+
+/* Fingers need 44 px. */
+@media (max-width: 639px) {
+  .solid,
+  .quiet,
+  .copy,
+  .chain,
+  .way .systems button,
+  .tools .chain,
+  .tools .solid,
+  .tools .add .copy,
+  .docs pre .copy {
+    min-height: 44px;
+  }
+  .logo,
+  footer a,
+  .always a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }

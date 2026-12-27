@@ -40,6 +40,10 @@ header nav [aria-current] {
   padding-top: 58px;
   scroll-margin-top: 0;
 }
+.docs h3 {
+  padding-top: 34px;
+  font-size: 21px;
+}
 .docs h2 {
   padding-bottom: 6px;
   font-size: 30px;
@@ -112,6 +116,12 @@ header nav [aria-current] {
 .docs tbody th {
   font-weight: 600;
 }
+.docs ol {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0 0 22px;
+  list-style: decimal;
+}
 .docs ul {
   display: grid;
   gap: 8px;
@@ -154,5 +164,15 @@ header nav [aria-current] {
   .docs td::before {
     content: attr(data-head) ': ';
     color: var(--mid);
+  }
+}
+@media (max-width: 639px) {
+  .toc a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .docs pre .copy {
+    min-height: 44px;
   }
 }

@@ -15,8 +15,8 @@ Built on BNB Chain, uses Nym:
 | Requirement | Status | Where |
 |---|---|---|
 | "List each outbound flow as mixnet or clearnet and explain every clearnet exception." | Met | [ROUTING-REPORT.md §1](../ROUTING-REPORT.md#1-outbound-flows), and "What travels outside Nym" in the [docs](https://quietpipe.pages.dev/docs#outside) |
-| "Compare the source IP seen by an echo service with and without the mixnet." | Met | [ROUTING-REPORT.md §2](../ROUTING-REPORT.md#2-source-ip-seen-by-an-echo-service), "Compare my two IPs" on the site |
-| "Show the check that detects or prevents an accidental routing bypass." | Met | [ROUTING-REPORT.md §3](../ROUTING-REPORT.md#3-bypass-check), "Try to skip Nym" on the site, a [Chrome network-log check](../public/site-check.json), [guard.ts](../src/core/guard.ts) |
+| "Compare the source IP seen by an echo service with and without the mixnet." | Met | [ROUTING-REPORT.md §2](../ROUTING-REPORT.md#2-source-ip-seen-by-an-echo-service), "Compare my two IPs" in the [app](https://quietpipe.pages.dev/app) |
+| "Show the check that detects or prevents an accidental routing bypass." | Met | [ROUTING-REPORT.md §3](../ROUTING-REPORT.md#3-bypass-check), "Try to skip Nym" in the app, a [Chrome network-log check](../public/site-check.json), [guard.ts](../src/core/guard.ts) |
 | "Compare latency for at least three real flows with and without the mixnet." | Met, nine flows | [ROUTING-REPORT.md §4](../ROUTING-REPORT.md#4-latency), raw data in [report.json](../public/report.json) |
 
 ## Judging criteria
@@ -40,6 +40,6 @@ Built on BNB Chain, uses Nym:
 | Deliverable | Status | Where |
 |---|---|---|
 | Codebase | Met | [github.com/irham3/quietpipe](https://github.com/irham3/quietpipe) |
-| App site | Met | [quietpipe.pages.dev](https://quietpipe.pages.dev) |
+| App site | Met | [quietpipe.pages.dev](https://quietpipe.pages.dev), the app is at [/app](https://quietpipe.pages.dev/app) |
 | X post | Not yet | |
 | Video pitch | [Published, 2:12](https://youtu.be/5jHWPTRlQck) | Its words are in [video-script.md](video-script.md) |

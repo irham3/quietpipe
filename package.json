@@ -1,6 +1,6 @@
 {
   "name": "quietpipe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shows which servers learn your IP and wallet address when you use a BNB Chain app, and gives you a wallet that asks through the Nym mixnet, so the RPC server can't see your IP.",
   "license": "MIT",
   "private": true,
@@ -19,7 +19,8 @@
     "check-site": "tsx src/audit/site-check.ts",
     "proxy": "tsx src/cli/main.ts proxy",
     "send": "tsx --env-file=.env src/audit/send.ts",
-    "release": "tsx scripts/release.ts && sh scripts/test-install.sh"
+    "release": "tsx scripts/release.ts && sh scripts/test-install.sh",
+    "smoke": "node scripts/smoke.ts"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",

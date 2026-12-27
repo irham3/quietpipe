@@ -1,7 +1,6 @@
-import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import NumberFlow from '@number-flow/react';
-import { animate } from 'motion';
-import { type RefObject, useRef, useState } from 'react';
+import { animate, inView } from 'motion';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { FLOWS, RUN_FACTS, type TimedCall } from '../data';
 import { REDUCED } from '../hooks';
 
@@ -13,8 +12,8 @@ const at = (value: number) => `${(Math.log(value / FASTEST) / Math.log(SLOWEST /
 function Tube({ route, capsule }: { route: 'nym' | 'direct'; capsule: RefObject<HTMLImageElement | null> }) {
   return (
     <div>
-      <img className="glass" src="./scene/lane.webp" alt="" loading="lazy" />
-      <span><img ref={capsule} src={`./scene/lane-${route}.webp`} alt="" width="68" height="42" loading="lazy" /></span>
+      <img className="glass" src="/scene/lane.webp" alt="" loading="lazy" />
+      <span><img ref={capsule} src={`/scene/lane-${route}.webp`} alt="" width="68" height="42" loading="lazy" /></span>
     </div>
   );
 }
@@ -22,22 +21,24 @@ function Tube({ route, capsule }: { route: 'nym' | 'direct'; capsule: RefObject<
 function Race({ flow }: { flow: TimedCall }) {
   const direct = useRef<HTMLImageElement>(null);
   const nym = useRef<HTMLImageElement>(null);
-  const [running, setRunning] = useState(false);
 
-  // One second here was one second on the wire.
-  const run = async () => {
-    if (REDUCED || !direct.current || !nym.current) return;
-    setRunning(true);
+  // One second here was one second on the wire. It runs for each picked row, and when it first scrolls into view.
+  useEffect(() => {
+    const [a, b] = [direct.current, nym.current];
+    if (REDUCED || !a || !b) return;
+    let runs: { stop: () => void }[] = [];
     const cross = (node: HTMLElement, time: number) => animate(node, { left: ['0%', '100%'] }, { duration: time / 1000, ease: 'linear' });
-    await Promise.all([cross(direct.current, flow.direct), cross(nym.current, flow.nym)]);
-    setRunning(false);
-  };
+    const stopWatching = inView(a, () => { runs = [cross(a, flow.direct), cross(b, flow.nym)]; });
+    return () => {
+      stopWatching();
+      runs.forEach((run) => { run.stop(); });
+    };
+  }, [flow]);
 
   return (
     <div className="race">
       <div className="picked">
         <b>{flow.name}</b>
-        <button type="button" disabled={running} onClick={() => void run()}><ArrowClockwiseIcon weight="bold" aria-hidden="true" />Replay at true speed</button>
       </div>
       <div className="lane"><span>Direct</span><Tube route="direct" capsule={direct} /><b><NumberFlow value={flow.direct} suffix=" ms" /></b></div>
       <div className="lane"><span>Through Nym</span><Tube route="nym" capsule={nym} /><b><NumberFlow value={flow.nym} suffix=" ms" /></b></div>
@@ -48,13 +49,13 @@ function Race({ flow }: { flow: TimedCall }) {
 export function Speed() {
   const [picked, setPicked] = useState(FLOWS[0]?.label);
   const flow = FLOWS.find((f) => f.label === picked);
-  const { added, calls, failures, setup, day } = RUN_FACTS;
+  const { added, calls, failures, day } = RUN_FACTS;
   return (
     <section className="speed" id="speed" aria-labelledby="speed-title">
       <div className="wrap">
         <div className="lead">
           <h2 id="speed-title">Nym adds about {(added / 1000).toFixed(1)} seconds per request</h2>
-          <p>We timed {calls} requests each way. {failures === 0 ? 'None' : failures} failed through Nym. Opening the route comes first, once per visit. It took {setup} in this run and takes 15 to 52 s in a browser.</p>
+          <p>We timed {calls} requests each way on {day}. {failures === 0 ? 'None' : failures} failed through Nym.</p>
         </div>
         <div className="chart">
           {flow && <Race flow={flow} />}
@@ -69,7 +70,7 @@ export function Speed() {
                 </div>
               </button>
             ))}
-            <p className="key"><span><i />Direct</span><span><i className="nym" />Through Nym</span><span className="when">Each mark is one request, {day}. Pick a row to time it.</span></p>
+            <p className="key"><span><i />Direct</span><span><i className="nym" />Through Nym</span><span className="when">Each mark is one request. Pick a row to time it</span></p>
           </div>
         </div>
       </div>

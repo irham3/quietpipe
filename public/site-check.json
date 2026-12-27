@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-26T13:16:11.608Z",
+  "checkedAt": "2026-12-27T04:47:24.463Z",
   "browser": "Chrome 159.0.8154.113",
   "viaNym": 7,
   "payment": "Not sent. This wallet has no test BNB yet.",
@@ -7,7 +7,7 @@
     "Stopped twice, nothing left the page. The app’s lock said “blocked a direct request to https://bsc-testnet-rpc.publicnode.com: this host is mixnet-only”. The browser’s own rules said “Failed to fetch”."
   ],
   "hosts": [
-    "gw-de-02.nym.aethergate.org:9001 (wss)",
+    "nym-exit-ch02.hermes-stakepool.de:9001 (wss)",
     "validator.nymtech.net"
   ],
   "directRpcHosts": []

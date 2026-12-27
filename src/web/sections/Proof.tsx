@@ -27,12 +27,18 @@ async function skipNym(): Promise<string> {
 
 /** Every request this page made, with its route, and two ways to test the claim. */
 export function Proof() {
-  const { flows } = useNet();
+  const { flows, tunnel } = useNet();
   const [result, setResult] = useState<string>();
   const count = (route: Route) => flows.filter((flow) => flow.route === route).length;
+  const [running, setRunning] = useState(false);
   const run = async (test: () => Promise<string>) => {
-    setResult('Asking');
-    setResult(await test().catch(message));
+    setRunning(true);
+    setResult(tunnel.status === 'up' ? 'Asking' : 'Opening a Nym route first. This can take a minute');
+    setResult(await test().catch((error: unknown) => {
+      console.warn('Test failed:', message(error));
+      return 'The test server did not answer. Try again, or reload the page for another route';
+    }));
+    setRunning(false);
   };
 
   return (
@@ -51,8 +57,8 @@ export function Proof() {
       </ol>
       {result && <p className="verdict" role="status">{result}</p>}
       <div className="tests">
-        <button type="button" className="quiet" onClick={() => void run(compareIps)}>Compare my two IPs</button>
-        <button type="button" className="quiet" onClick={() => void run(skipNym)}>Try to skip Nym</button>
+        <button type="button" className="quiet" disabled={running} onClick={() => void run(compareIps)}>Compare my two IPs</button>
+        <button type="button" className="quiet" disabled={running} onClick={() => void run(skipNym)}>Try to skip Nym</button>
       </div>
     </section>
   );

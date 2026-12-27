@@ -13,7 +13,7 @@ document.querySelectorAll('.docs pre').forEach((block) => {
   button.addEventListener('click', () => {
     void navigator.clipboard.writeText(block.querySelector('code')?.textContent ?? '').then(
       () => { button.textContent = 'Copied'; },
-      () => { button.textContent = 'Select it'; },
+      () => { button.textContent = 'Not copied'; },
     ).finally(() => window.setTimeout(() => { button.textContent = 'Copy'; }, 1600));
   });
   block.append(button);

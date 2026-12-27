@@ -12,6 +12,8 @@ const HELP = `quietpipe ${version}
   quietpipe check <https://app.example> [--seconds 25] [--out folder]
       Opens the app in Google Chrome with an empty wallet and lists every
       server that sees your IP. This visit does not go through Nym.
+
+  Help, updates and removal: https://quietpipe.pages.dev/docs
 `;
 
 class UsageError extends Error {}

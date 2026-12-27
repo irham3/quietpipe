@@ -4,33 +4,49 @@
 
 Quietpipe hides your IP address from BNB Chain servers. It sends a wallet's requests through the Nym mixnet, and shows which servers learn your IP when you open a BNB app.
 
-**[Live app](https://quietpipe.pages.dev)** · **[Demo film, 2:12](https://youtu.be/5jHWPTRlQck)**
+**[Live app](https://quietpipe.pages.dev/app)** · **[Demo film, 2:12](https://youtu.be/5jHWPTRlQck)**
 
 [![MIT license](https://img.shields.io/badge/license-MIT-0a6656)](LICENSE)
 
 ## Use it
 
-**[Open quietpipe.pages.dev](https://quietpipe.pages.dev)**, paste any address and press "Look up". You need no wallet, account or funds. The page opens a Nym route, usually in 15 to 52 seconds, then shows the balances and the IP the server saw. The same page can send a test payment from a throwaway wallet.
+**[Open the app](https://quietpipe.pages.dev/app)**, paste any address and press "Look up". You need no wallet, account or funds. The page opens a Nym route, usually in 15 to 52 seconds, then shows the balances and the IP the server saw. The same page can send a test payment from a throwaway wallet.
 
 ### In your own wallet
 
-One line installs a small program on macOS, Linux or WSL. You don't need Node.js, and the download is checked against its SHA-256 checksum.
+One line installs a small program. Everything it needs is in the download, which is checked against its SHA-256 checksum.
+
+macOS and Linux:
 
 ```bash
 curl -fsSL https://github.com/irham3/quietpipe/releases/latest/download/install.sh | sh
 ```
 
 ```bash
+~/.local/bin/quietpipe proxy bsc
+```
+
+Windows, in PowerShell:
+
+```powershell
+irm https://github.com/irham3/quietpipe/releases/latest/download/install.ps1 | iex
+```
+
+```powershell
 quietpipe proxy bsc
 ```
 
-When it says "Ready", add `http://127.0.0.1:8545` as a network in MetaMask or Rabby, or pass it to Foundry:
+It opens a Nym route, usually in under a minute, and says "Ready". Then add `http://127.0.0.1:8545` as a custom network in your wallet ([step by step](https://quietpipe.pages.dev/docs#wallet)), or pass it to Foundry:
 
 ```bash
 cast block-number --rpc-url http://127.0.0.1:8545
 ```
 
-If a Nym route goes silent, the proxy opens another one. It never sends a request directly. It was tried with `cast` and `curl`, and not yet inside a wallet extension.
+Each request that went through Nym appears in that window as a line such as `mixnet  eth_blockNumber  601 ms`. Your keys stay in your wallet. Press Ctrl+C to stop, and switch the wallet back to its usual network.
+
+If a route goes silent, the proxy opens another one. It never sends a request directly. It was tried with `cast`, `curl` and a small browser extension of our own, and not yet inside MetaMask or Rabby.
+
+You can also [download a file](https://github.com/irham3/quietpipe/releases/latest) for macOS (Apple silicon, Intel), Windows (x64) or Linux (x64, ARM64), unpack it and run it. A [public workflow](https://github.com/irham3/quietpipe/actions/workflows/release-files.yml) runs each one on its own system.
 
 ### In your own code
 
@@ -146,7 +162,7 @@ The slowest calls are mostly the first to a host, which pays for DNS, TCP and TL
 - Opening a transaction in a block explorer leaves the mixnet. The wallet reads the receipt over Nym and shows it, so the link is optional.
 - `connect-src` has to allow `wss:` because gateway names are only known at run time.
 - The audit covers one visit with no signing. It does not decode compressed or encrypted request bodies, and judges "other host" by the last two DNS labels.
-- The tunnel cannot be rebuilt in place. If an exit goes quiet, the wallet stops and offers a reload, which picks a new route.
+- The tunnel cannot be rebuilt in place. If an exit goes quiet, the page opens another one by itself, twice, and then asks.
 - The testnet key is kept in `localStorage`. Never send real funds to it.
 
 ## What is real
@@ -158,7 +174,7 @@ The slowest calls are mostly the first to a host, which pays for DNS, TCP and TL
 | Audit results | Real captures, dated in each file |
 | Sending a transaction | Real, on testnet only: [four transactions](#addresses-and-transactions) were signed locally, broadcast and confirmed over the mixnet on 26 December 2026. They came from `pnpm send`, which uses the same signing and sending code as the page |
 | Tube pictures | An explanation, rendered in Blender. The capsules on them send nothing. "Your IP" beside them is an example address |
-| Rows on the first screen | A lookup recorded on the site, marked "Sample" with its block, until you run your own |
+| Answers in the app | Live, with the time they were read. A recorded example appears only when you ask for it |
 
 ## Addresses and transactions
 
@@ -175,7 +191,7 @@ A first run that day stopped after [one transfer](https://testnet.bscscan.com/tx
 
 ## For the hackathon
 
-Built for the Nym track of the BNB Chain Privacy Hackathon. [Routing report](ROUTING-REPORT.md), [requirements](docs/submission.md), [threat model](THREAT-MODEL.md). [Demo film](https://youtu.be/5jHWPTRlQck).
+Built for the Nym track of the BNB Chain Privacy Hackathon. [Routing report](ROUTING-REPORT.md), [requirements](docs/submission.md), [threat model](THREAT-MODEL.md). [Words of the demo film](docs/video-script.md).
 
 Built with:
 
@@ -190,7 +206,7 @@ Built with:
 
 ## More
 
-[Security](SECURITY.md), [threat model](THREAT-MODEL.md), [design references](docs/design-references.md)
+[Security](SECURITY.md), [threat model](THREAT-MODEL.md)
 
 ## Contributing
 
@@ -238,13 +254,13 @@ Regenerate the routing report from a live run, about five minutes:
 pnpm report
 ```
 
-Build the release files and test the installer from an empty folder:
+Build the release files, one per system, and test the installer from an empty folder:
 
 ```bash
 pnpm release
 ```
 
-That fills `release/` with the archive, `SHA256SUMS` and `install.sh`. A maintainer publishes them with `gh release create v0.1.0 release/*`.
+The [release workflow](.github/workflows/release-files.yml) does the same on every pull request and runs each file on its own system. A maintainer publishes the files it tested with `gh release create`, then starts [Published install lines](.github/workflows/published-install.yml).
 
 ### Layout
 
