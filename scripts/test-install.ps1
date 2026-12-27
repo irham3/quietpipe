@@ -7,7 +7,8 @@ $installer = Get-Content "$dist\install.ps1" -Raw
 
 Invoke-Expression $installer
 Invoke-Expression $installer # installing again replaces the first one
-quietpipe --help | Select-Object -First 1
+$help = quietpipe --help
+if ($help[0] -notmatch '^quietpipe \d') { throw "unexpected help text: $($help[0])" }
 
 $entries = (Get-Item 'HKCU:\Environment').GetValue('Path', '', 'DoNotExpandEnvironmentNames').Split(';') | Where-Object { $_ -like '*\quietpipe' }
 if (@($entries).Count -ne 1) { throw "expected one PATH entry, found $(@($entries).Count)" }
