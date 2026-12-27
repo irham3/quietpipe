@@ -2,6 +2,7 @@ import { type SyntheticEvent, useState } from 'react';
 import { isAddress, parseEther } from 'viem';
 import { DEFAULT_NETWORK, NETWORKS } from '../../core/networks';
 import { field } from '../field';
+import { useNet } from '../net';
 import type { WalletState } from '../wallet';
 import { Choice } from './Choice';
 import { Copy } from './Copy';
@@ -18,6 +19,7 @@ function problemWith(to: string, amount: string): string | undefined {
 
 export function Wallet({ wallet }: { wallet: WalletState }) {
   const { account, busy, payment } = wallet;
+  const { tunnel } = useNet();
   const [chain, setChain] = useState(DEFAULT_NETWORK.id);
   const [problem, setProblem] = useState<string>();
   const network = NETWORKS.find(({ id }) => id === chain) ?? DEFAULT_NETWORK;
@@ -47,7 +49,7 @@ export function Wallet({ wallet }: { wallet: WalletState }) {
           <div className="pick"><span>Network</span><Choice name="Network" className="chain" value={chain} options={TESTNETS} onChoose={setChain} /></div>
           <label>To<input name="to" defaultValue={account.address} spellCheck={false} autoComplete="off" /></label>
           <label>Amount in test BNB<input name="amount" defaultValue="0.0001" inputMode="decimal" autoComplete="off" /></label>
-          {wallet.quiet
+          {wallet.quiet || tunnel.status === 'failed'
             ? <button type="button" className="solid" onClick={wallet.retry}>Try another route</button>
             : <button type="submit" className="solid" disabled={busy}>Send through Nym</button>}
           {(problem ?? payment) && (

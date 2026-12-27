@@ -20,19 +20,19 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'nume
 
 function took({ label, sentAt, gotAt }: Exchange, route: HeroRoute): string {
   // This page cannot send directly, so those times are medians of our measured run.
-  if (route === 'direct') return ms(FLOWS.find((flow) => flow.label === label)?.direct ?? 0);
+  if (route === 'direct') return ms(FLOWS.find((flow) => flow.label === (label.endsWith('(BEP-20)') ? 'WBNB balance (BEP-20)' : label))?.direct ?? 0);
   return gotAt === undefined ? '' : ms(gotAt - sentAt);
 }
 
-function LogRow({ exchange, host, route, ip, open, onToggle }: { exchange: Exchange; host: string; route: HeroRoute; ip: string; open: boolean; onToggle: () => void }) {
+function LogRow({ exchange, waiting, host, route, ip, open, onToggle }: { exchange: Exchange; waiting: string; host: string; route: HeroRoute; ip: string; open: boolean; onToggle: () => void }) {
   const method = /"method":"([^"]+)"/.exec(exchange.request)?.[1];
   return (
     <motion.li initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
       <button type="button" className="row" aria-expanded={open} onClick={onToggle}>
-        <span><b>{exchange.label.replace(' (BEP-20)', '')}</b><code>{method}</code></span>
+        <span><b>{exchange.label === 'Nonce' ? 'Transactions sent' : exchange.label.replace(' (BEP-20)', '')}</b><code>{method}</code></span>
         <span>{host}</span>
         <span><i className={route}>{ip}</i></span>
-        <span>{exchange.value ?? 'Waiting'}</span>
+        <span>{exchange.value ?? waiting}</span>
         <span>{took(exchange, route)}</span>
         <CaretDownIcon weight="bold" size={14} aria-hidden="true" />
       </button>
@@ -62,8 +62,8 @@ function Seconds() {
 function Status({ wallet, shown }: { wallet: WalletState; shown?: Result }) {
   const { tunnel } = useNet();
   if (tunnel.status === 'failed') return `No route: ${tunnel.error}`;
-  if (wallet.quiet) return shown?.at ? `This route went silent. These answers are from ${when(shown.at)}` : 'This route went silent. Nothing was sent around it';
-  if (tunnel.status === 'starting') return <>Opening a Nym route, <Seconds />. Usually 15 to 52 s</>;
+  if (wallet.quiet) return shown?.at ? `Route went silent. Read ${when(shown.at)}` : 'This route went silent';
+  if (tunnel.status === 'starting') return <>{shown?.tries ? 'The last route was silent. Opening another' : 'Opening a Nym route'}, <Seconds />. Usually 15 to 52 s</>;
   if (shown === SAMPLE) return `An example recorded on ${when(sample.at)}`;
   if (shown?.at) return `Read ${when(shown.at)}`;
   return shown ? 'Asking the server through Nym' : '';
@@ -131,11 +131,11 @@ export function Lookup({ wallet }: { wallet: WalletState }) {
                 <div className="row head" aria-hidden="true"><span>Request</span><span>Server</span><span>IP the server sees</span><span>Answer</span><span>Time</span></div>
                 <ol className="rows" aria-label="Requests">
                   {shown.exchanges.map((exchange) => (
-                    <LogRow key={`${shown.address} ${exchange.label}`} exchange={exchange} host={new URL(shown.network.rpcUrl).host} route={route} ip={seen} open={open === exchange.label} onToggle={() => { setOpen(open === exchange.label ? undefined : exchange.label); }} />
+                    <LogRow key={`${shown.address} ${exchange.label}`} exchange={exchange} waiting={stuck ? 'No answer' : 'Waiting'} host={new URL(shown.network.rpcUrl).host} route={route} ip={seen} open={open === exchange.label} onToggle={() => { setOpen(open === exchange.label ? undefined : exchange.label); }} />
                   ))}
                   {shown.exchanges.length === 0 && <li className="none">{stuck ? 'Nothing was sent' : 'The first request leaves when the route opens'}</li>}
                 </ol>
-                <div className="ask">
+                {shown.at && <div className="ask">
                   <div className="say">Compare: sent <Choice name="Route" className={`word ${route}`} value={route} options={ROUTES} onChoose={setRoute} /></div>
                   <p className="answer" role="status">
                     <b>{hidden ? 'The server never saw your IP' : 'The server would see your IP'}</b>
@@ -143,11 +143,11 @@ export function Lookup({ wallet }: { wallet: WalletState }) {
                       ? <span>{hidden ? 'This is how the lookup was sent' : 'Shown for comparison, nothing was sent this way'}</span>
                       : <button type="button" className="plain" onClick={() => void wallet.revealOwnIp()}>Show it, by asking ipify.org directly</button>}
                   </p>
-                </div>
+                </div>}
               </>
             ) : (
               <div className="empty">
-                <p>Five answers appear here: the latest block, the BNB balance, the transaction count, the gas price and a token balance.</p>
+                <p>The answers appear here: its BNB and token balance, how many transactions it sent, and the IP the server saw.</p>
                 <button type="button" className="quiet" onClick={() => { setExample(true); }}>Show a recorded example</button>
               </div>
             )}

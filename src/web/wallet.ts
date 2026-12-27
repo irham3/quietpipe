@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { formatUnits } from 'viem';
+import { BaseError, formatUnits } from 'viem';
 import { generatePrivateKey, type PrivateKeyAccount, privateKeyToAccount } from 'viem/accounts';
 import { broadcast, type Transfer } from '../core/broadcast';
 import { ECHO_URL, type Network } from '../core/networks';
@@ -10,8 +10,8 @@ import { logFlow, message, mixSend, nativeFetch, openTunnel } from './net';
 import { savedLookup, savedPayment, saveLookup, savePayment } from './saved';
 
 const KEY = 'quietpipe.testnet-key';
-/** The slowest measured read took 16 s, so a route silent for this long is dead. */
-const READ_LIMIT = 35_000;
+/** First answers have taken up to 38 s, so a route silent for this long is dead. */
+const READ_LIMIT = 60_000;
 const REFRESH_EVERY = 60_000;
 /** How many dead routes the page replaces by itself before it asks. */
 const MAX_TRIES = 2;
@@ -30,10 +30,10 @@ function loadKey(): `0x${string}` {
   }
 }
 
-/** Six decimals are plenty to read; anything smaller is shown as such. */
+/** Six decimals are plenty to read, and two for large amounts. Anything smaller is shown as such. */
 function amount(value: bigint, decimals: number): string {
   const number = Number(formatUnits(value, decimals));
-  return number > 0 && number < 0.000001 ? '<0.000001' : number.toLocaleString('en-US', { maximumFractionDigits: 6 });
+  return number > 0 && number < 0.000001 ? '<0.000001' : number.toLocaleString('en-US', { maximumFractionDigits: number < 1000 ? 6 : 2 });
 }
 
 function show(label: string, value: unknown, network: Network): string {
@@ -57,6 +57,8 @@ export interface Lookup {
   network: Network;
   exchanges: Exchange[];
   ip?: string;
+  /** How many silent routes came before this one. */
+  tries?: number;
   /** When the last answer arrived. Missing until all of them have. */
   at?: string;
 }
@@ -143,7 +145,7 @@ export function useWallet(): WalletState {
   /** `refresh` keeps the last answers on screen until every new one is in. */
   const ask = useCallback(async ({ network, address, tries }: Ask, refresh = false) => {
     setBusy(true);
-    setLookup((last) => (refresh && last ? last : { run: (last?.run ?? 0) + 1, network, address, exchanges: [] }));
+    setLookup((last) => (refresh && last ? last : { run: (last?.run ?? 0) + 1, network, address, tries, exchanges: [] }));
     try {
       // Start the tunnel first so its setup time is not billed to the first call.
       await openTunnel();
@@ -168,11 +170,8 @@ export function useWallet(): WalletState {
       if (!answered) throw new Error('the route went quiet');
       const ip = await seen;
       const at = new Date().toISOString();
-      setLookup((current) => {
-        const next = { run: (current?.run ?? 0) + (refresh ? 1 : 0), network, address, exchanges: answers, ip, at };
-        saveLookup(next);
-        return next;
-      });
+      // Cleared in the meantime: then the answers must not come back.
+      setLookup((current) => current && { run: current.run + (refresh ? 1 : 0), network, address, exchanges: answers, ip, at });
       setQuiet(false);
     } catch {
       setQuiet(true);
@@ -193,6 +192,10 @@ export function useWallet(): WalletState {
     });
     return () => { window.clearTimeout(timer); };
   }, [ask]);
+
+  useEffect(() => {
+    if (lookup?.at) saveLookup(lookup);
+  }, [lookup]);
 
   // Answers age, so they are read again while someone is looking. Only on a route that is already open.
   const { run, at, network, address } = lookup ?? {};
@@ -247,7 +250,7 @@ export function useWallet(): WalletState {
       });
       update({ network, hash, done: true, status: outcome(receipt) });
     } catch (error) {
-      update({ network, hash, status: hash ? `No confirmation yet: ${message(error)}` : `Not sent: ${message(error)}` });
+      update({ network, hash, status: hash ? `No confirmation yet: ${message(error)}` : `Not sent. ${error instanceof RpcError || error instanceof BaseError ? message(error) : 'This Nym route went silent, so try another'}` });
     } finally {
       setBusy(false);
     }

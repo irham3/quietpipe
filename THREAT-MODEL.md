@@ -40,3 +40,4 @@ Quietpipe hides your IP address from the servers a BNB Chain wallet talks to. It
 - A block explorer opened from the wallet sees your IP and the transaction hash together.
 - The testnet faucet sees your IP and the address you ask it to fund. Open it in Tor Browser if that link matters to you.
 - The testnet key sits in `localStorage`. Script running on this origin, or anyone using the browser profile, can read it.
+- The app keeps the last address you looked up and its answers in `localStorage`, until you clear them. Anyone using the browser profile can read them.

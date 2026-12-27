@@ -10,15 +10,21 @@ import type { SiteCheck } from './site-check-file';
 /** Uses the wallet in Chrome and looks for RPC hosts in Chrome's network log, which also covers workers. Needs `pnpm build` first. */
 const RPC_HOSTS = NETWORKS.map((n) => new URL(n.rpcUrl).host);
 const CONTROL_HOST = 'validator.nymtech.net';
+/** WBNB on BSC, a public contract. */
+const ADDRESS = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c';
+
 /** Reads the balances. A route can go quiet; the page then offers a reload, so take it as a visitor would. */
 async function connect(page: Page, url: string): Promise<void> {
-  const again = page.getByRole('button', { name: 'Look up' }).and(page.locator(':enabled'));
+  const again = page.getByRole('button', { name: 'Look up', exact: true }).and(page.locator(':enabled'));
   await page.goto(url);
+  await page.getByRole('textbox', { name: 'Wallet address' }).fill(ADDRESS);
+  await again.click();
+  const done = page.getByText('Clear this result');
   for (let attempt = 1; attempt <= 3; attempt++) {
-    await page.getByRole('button', { name: 'Look up' }).click();
-    const failed = page.getByRole('button', { name: 'Reload for a new route' });
-    await again.or(failed).waitFor({ timeout: 240_000 });
-    if (await again.isVisible()) return;
+    const failed = page.locator('.find').getByRole('button', { name: 'Try another route' });
+    // The page replaces two silent routes by itself before it asks.
+    await done.or(failed).waitFor({ timeout: 600_000 });
+    if (await done.isVisible()) return;
     console.error(`route ${attempt} failed: ${await page.locator('.state').innerText()}`);
     await failed.click();
     await page.waitForLoadState();
@@ -42,7 +48,7 @@ try {
   };
   page.on('request', (request) => { add(request.url()); });
   page.on('websocket', (socket) => { add(socket.url()); });
-  await connect(page, siteUrl);
+  await connect(page, new URL('app', siteUrl).href);
   await page.getByRole('button', { name: 'Send through Nym' }).click();
   await page.getByRole('button', { name: 'Send through Nym' }).and(page.locator(':enabled')).waitFor({ timeout: 240_000 });
   // The old line fades out first, so wait for one that reports an outcome.

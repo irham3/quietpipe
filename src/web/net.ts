@@ -47,7 +47,8 @@ export function armGuard(): void {
 }
 
 let tunnel: Promise<FetchLike> | undefined;
-const SETUP_LIMIT = 120_000;
+/** The slowest measured setup took 52 s. */
+const SETUP_LIMIT = 75_000;
 
 /**
  * Starts the mixnet tunnel once per page. It cannot be rebuilt in place, so a
@@ -63,12 +64,13 @@ export function openTunnel(): Promise<FetchLike> {
       // client key, and a reload after a failure picks another entry gateway.
       await Promise.race([
         setupMixTunnel({ clientId: `quietpipe-${crypto.randomUUID()}` }),
-        new Promise((_, reject) => { window.setTimeout(() => { reject(new Error('Nym did not open one within two minutes')); }, SETUP_LIMIT); }),
+        new Promise((_, reject) => { window.setTimeout(() => { reject(new Error('setup timed out')); }, SETUP_LIMIT); }),
       ]);
       set({ tunnel: { status: 'up', setupMs: Math.round(performance.now() - started) } });
       return mixFetch;
     } catch (error) {
-      set({ tunnel: { status: 'failed', error: navigator.onLine ? message(error) : 'this device is offline. Nothing was sent' } });
+      console.warn('Nym setup failed:', message(error));
+      set({ tunnel: { status: 'failed', error: navigator.onLine ? 'Nym did not answer. Nothing was sent' : 'this device is offline. Nothing was sent' } });
       throw error;
     }
   })();

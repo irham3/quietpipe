@@ -40,6 +40,10 @@ header nav [aria-current] {
   padding-top: 58px;
   scroll-margin-top: 0;
 }
+.docs h3 {
+  padding-top: 34px;
+  font-size: 21px;
+}
 .docs h2 {
   padding-bottom: 6px;
   font-size: 30px;

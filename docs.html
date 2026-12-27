@@ -23,14 +23,14 @@
     <a class="skip" href="#main">Skip to content</a>
     <header>
       <div class="wrap">
-        <a class="logo" href="./"><img src="/favicon.svg" alt="" width="30" height="30" />Quietpipe</a>
-        <nav aria-label="Site"><a href="./#servers">App check</a><a href="./#route">The route</a><a href="./#speed">Timings</a><a href="./docs.html" aria-current="page">Docs</a></nav>
-        <a class="solid" href="./">Look up an address</a>
+        <a class="logo" href="/"><img src="/favicon.svg" alt="" width="30" height="30" />Quietpipe</a>
+        <nav aria-label="Site"><a href="/#servers">App check</a><a href="/#route">The route</a><a href="/#wallet">Your wallet</a><a href="/docs" aria-current="page">Docs</a></nav>
+        <a class="solid" href="/app">Open the app</a>
       </div>
     </header>
     <div class="wrap docs">
       <nav class="toc" aria-label="On this page">
-        <a href="#site">On the site</a>
+        <a href="#site">The app</a>
         <a href="#install">Install the proxy</a>
         <a href="#wallet">MetaMask or Rabby</a>
         <a href="#foundry">Foundry</a>
@@ -45,27 +45,45 @@
         <p class="first">Three ways to use Quietpipe: on the site, in front of your own wallet, or in your code. All three ask BNB Chain through the Nym mixnet, so the server sees Nym’s IP address instead of yours.</p>
 
         <section id="site">
-          <h2>On the site</h2>
-          <p>Paste an address on the <a href="./">first screen</a>, pick a network and press “Look up”. No wallet or account is needed. Opening a Nym route usually takes 15 to 52 seconds, and each answer about a second after that.</p>
-          <p>To send a payment, use the <a href="./#wallet">throwaway wallet</a> your browser made. It works on BSC testnet and opBNB testnet only, and its key stays in this browser’s storage. Never send real funds to it.</p>
+          <h2>The app</h2>
+          <p>Open <a href="/app">the app</a>, paste an address, pick a network and press “Look up”. No wallet or account is needed. Opening a Nym route usually takes 15 to 52 seconds. The first answer can take another 40, and the rest about a second each.</p>
+          <p>The answers carry the time they were read and are read again every minute while you watch. The last result stays in this browser until you clear it. If a route goes silent, the page opens another one, twice, and then asks you.</p>
+          <p>To send a payment, use the <a href="/app#pay">throwaway wallet</a> your browser made. It works on BSC testnet and opBNB testnet only, and its key stays in this browser’s storage. Never send real funds to it.</p>
         </section>
 
         <section id="install">
           <h2>Install the proxy</h2>
-          <p>The proxy is a small program that gives your own wallet an RPC address on your machine. Its only way out is Nym.</p>
-          <pre><code>curl -fsSL https://github.com/irham3/quietpipe/releases/latest/download/install.sh | sh</code></pre>
-          <p>It runs on macOS and Linux, and inside WSL on Windows, without root. The script checks the download against its SHA-256 checksum. If you don’t have Node.js 22.17 or later, it also fetches one from nodejs.org for Quietpipe alone. Files go to <code>~/.local/share/quietpipe</code>, with a link at <code>~/.local/bin/quietpipe</code>.</p>
+          <p>The proxy is a small program that gives your own wallet an RPC address on your machine. Its only way out is Nym. Everything it needs is in the download.</p>
+          <p>macOS and Linux, in a terminal:</p>
+          <pre><code>curl -fsSL https://quietpipe.pages.dev/install.sh | sh</code></pre>
+          <pre><code>~/.local/bin/quietpipe proxy bsc</code></pre>
+          <p>Windows, in PowerShell:</p>
+          <pre><code>irm https://quietpipe.pages.dev/install.ps1 | iex</code></pre>
           <pre><code>quietpipe proxy bsc</code></pre>
-          <p>Wait for “Ready”, and leave the window open while you use it. If a Nym route goes silent, the proxy opens another one by itself. It never falls back to a direct request.</p>
-          <p>Run the install line again to update. To remove Quietpipe:</p>
+          <p>It works once it says “Ready”. Leave the window open while you use it, and press Ctrl+C to stop. If a Nym route goes silent, the proxy opens another one by itself. It never falls back to a direct request.</p>
+          <h3 id="files">Or download a file</h3>
+          <p>Unpack it anywhere and run <code>./quietpipe proxy bsc</code> inside the folder, or <code>.\quietpipe proxy bsc</code> on Windows. Compare it with <a href="https://github.com/irham3/quietpipe/releases/latest/download/SHA256SUMS">SHA256SUMS</a>, which the install lines do for you.</p>
+          <table><thead><tr><th scope="col">System</th><th scope="col">Processor</th><th scope="col">File</th></tr></thead><tbody>
+            <tr><th scope="row">macOS</th><td data-head="Processor">Apple silicon</td><td data-head="File"><a href="https://github.com/irham3/quietpipe/releases/latest/download/quietpipe-macos-arm64.tar.gz">quietpipe-macos-arm64.tar.gz</a></td></tr>
+            <tr><th scope="row">macOS</th><td data-head="Processor">Intel</td><td data-head="File"><a href="https://github.com/irham3/quietpipe/releases/latest/download/quietpipe-macos-x64.tar.gz">quietpipe-macos-x64.tar.gz</a></td></tr>
+            <tr><th scope="row">Windows</th><td data-head="Processor">x64</td><td data-head="File"><a href="https://github.com/irham3/quietpipe/releases/latest/download/quietpipe-windows-x64.zip">quietpipe-windows-x64.zip</a></td></tr>
+            <tr><th scope="row">Linux</th><td data-head="Processor">x64</td><td data-head="File"><a href="https://github.com/irham3/quietpipe/releases/latest/download/quietpipe-linux-x64.tar.gz">quietpipe-linux-x64.tar.gz</a></td></tr>
+            <tr><th scope="row">Linux</th><td data-head="Processor">ARM64</td><td data-head="File"><a href="https://github.com/irham3/quietpipe/releases/latest/download/quietpipe-linux-arm64.tar.gz">quietpipe-linux-arm64.tar.gz</a></td></tr>
+          </tbody></table>
+          <p>Each file was run on its own system in <a href="https://github.com/irham3/quietpipe/actions/workflows/release-files.yml">a public workflow</a>. The Linux files need glibc, so they do not run on Alpine. They are not signed by Apple or Microsoft.</p>
+          <h3>Update or remove</h3>
+          <p>Run the install line again to update. To remove Quietpipe on macOS or Linux:</p>
           <pre><code>rm -r ~/.local/share/quietpipe ~/.local/bin/quietpipe</code></pre>
+          <p>On Windows:</p>
+          <pre><code>Remove-Item -Recurse "$env:LOCALAPPDATA\quietpipe"</code></pre>
+          <p>In a terminal that says <code>quietpipe</code> is not found, use the full path <code>~/.local/bin/quietpipe</code>. The commands below are the same on every system.</p>
         </section>
 
         <section id="wallet">
           <h2>MetaMask or Rabby</h2>
-          <p>Start the proxy for one network, then press “Add to my wallet” <a href="./#tools">on the site</a>, or add the network by hand with these values.</p>
+          <p>Start the proxy for one network, then press “Add to my wallet” <a href="/#wallet">on the site</a>, or add the network by hand with these values.</p>
           <!--networks-->
-          <p>The RPC URL is always <code>http://127.0.0.1:8545</code>. For a second network, run another proxy with <code>--port 8546</code>. We tried the proxy with Foundry and curl, and it answers calls that come from an extension, but we have not yet tested it inside a wallet.</p>
+          <p>The RPC URL is always <code>http://127.0.0.1:8545</code>. For a second network, run another proxy with <code>--port 8546</code>. We tried the proxy with Foundry, curl and a small browser extension of our own, but not yet inside MetaMask or Rabby.</p>
           <p>If your wallet already has the network, check that the new URL is the one selected. The wallet’s own price, token and phishing-list requests still go out directly.</p>
         </section>
 
@@ -105,11 +123,16 @@ console.log(await client.getBlockNumber());</code></pre>
         <section id="outside">
           <h2>What travels outside Nym</h2>
           <!--outside-->
-          <p>The proxy makes two of these connections: the node list and the entry gateway. Installing it downloads from GitHub, and from nodejs.org if Node.js is missing, over your normal connection.</p>
+          <p>The proxy makes two of these connections: the node list and the entry gateway. Installing it downloads from GitHub over your normal connection.</p>
         </section>
 
         <section id="limits">
           <h2>Limits</h2>
+          <table><thead><tr><th scope="col">Who is watching</th><th scope="col">With a normal wallet, sees</th><th scope="col">Through Quietpipe, sees</th></tr></thead><tbody>
+            <tr><th scope="row">The BNB Chain server</th><td data-head="Normal wallet">Your IP and the address you ask about</td><td data-head="Through Quietpipe">Nym’s IP and the address you ask about</td></tr>
+            <tr><th scope="row">Your internet provider</th><td data-head="Normal wallet">That you talk to a BNB Chain server</td><td data-head="Through Quietpipe">That you use Nym, not what for</td></tr>
+            <tr><th scope="row">Anyone reading the chain</th><td data-head="Normal wallet">Your payments and amounts</td><td data-head="Through Quietpipe">The same. Nothing onchain is hidden</td></tr>
+          </tbody></table>
           <ul>
             <li>The server still reads your request, including the wallet address in it. It only loses your IP.</li>
             <li>Payments, amounts and balances stay public onchain.</li>
@@ -121,8 +144,8 @@ console.log(await client.getBlockNumber());</code></pre>
         <section id="problems">
           <h2>When something fails</h2>
           <dl>
-            <dt>“The Nym route went silent” on the site</dt>
-            <dd>Some Nym exits stop answering. Press “Reload for a new route”. Nothing was sent directly.</dd>
+            <dt>“This route went silent” in the app</dt>
+            <dd>Some Nym exits stop answering. Press “Try another route”. Nothing was sent directly.</dd>
             <dt>“5 Nym routes in a row did not answer”</dt>
             <dd>The network is having a bad moment, or your connection blocks port 9001. Try again later or on another connection.</dd>
             <dt>“port 8545 is in use”</dt>
@@ -140,7 +163,7 @@ console.log(await client.getBlockNumber());</code></pre>
     <footer>
       <div class="wrap">
         <p>Free and open source. The site’s wallet is testnet only. The BNB Chain and Nym logos belong to their owners, who do not endorse this project.</p>
-        <nav aria-label="Links"><a href="./">Home</a><a href="https://github.com/irham3/quietpipe">GitHub</a><a href="https://github.com/irham3/quietpipe/blob/main/ROUTING-REPORT.md">Routing report</a><a href="https://github.com/irham3/quietpipe/blob/main/THREAT-MODEL.md">Threat model</a></nav>
+        <nav aria-label="Links"><a href="/">Home</a><a href="/app">App</a><a href="https://github.com/irham3/quietpipe">GitHub</a><a href="https://github.com/irham3/quietpipe/blob/main/ROUTING-REPORT.md">Routing report</a><a href="https://github.com/irham3/quietpipe/blob/main/THREAT-MODEL.md">Threat model</a></nav>
       </div>
     </footer>
   </body>

@@ -15,8 +15,9 @@ export function Tool() {
         <div className="wrap">
           <a className="logo" href="/"><img src={MARK} alt="" width="30" height="30" />Quietpipe</a>
           <nav className="always" aria-label="App">
-            <a href="#main">Look up</a>
+            <a className="wide" href="#main">Look up</a>
             <a href="#pay">Test payment</a>
+            <a className="wide" href="/#wallet">Your own wallet</a>
             <a href="/docs">Docs</a>
           </nav>
         </div>
