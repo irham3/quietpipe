@@ -1,20 +1,22 @@
 import { CaretDownIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { type SyntheticEvent, useEffect, useState } from 'react';
+import { type SyntheticEvent, useEffect, useRef, useState } from 'react';
 import { getAddress, isAddress } from 'viem';
-import { DEFAULT_NETWORK, NETWORKS } from '../../core/networks';
-import { FLOWS, ms, YOUR_IP } from '../data';
+import { BY_USE, DEFAULT_NETWORK, MAINNET, NETWORKS, type Network } from '../../core/networks';
+import { FLOWS, ms } from '../data';
+import { field } from '../field';
 import { LOGOS } from '../logos';
 import { useNet } from '../net';
 import sample from '../sample.json';
-import { type Exchange, field, type Lookup, type WalletState } from '../wallet';
+import type { Exchange, Lookup as Result, WalletState } from '../wallet';
 import { Choice } from './Choice';
 import { type HeroRoute, HeroStage } from './HeroStage';
 
 const ROUTES = [{ value: 'nym', text: 'through Nym' }, { value: 'direct', text: 'directly' }] as const;
-const CHAINS = NETWORKS.map(({ id, name }) => ({ value: id, text: name }));
-/** A lookup recorded on this page, shown until the visitor runs one. */
-const SAMPLE: Lookup = { run: 0, network: DEFAULT_NETWORK, address: getAddress(sample.address), ip: sample.ip, exchanges: sample.exchanges };
+const CHAINS = BY_USE.map(({ id, name }) => ({ value: id, text: name }));
+/** A lookup recorded on this page. Shown only when someone asks for an example. */
+const SAMPLE: Result = { run: 0, network: DEFAULT_NETWORK, address: getAddress(sample.address), ip: sample.ip, exchanges: sample.exchanges, at: sample.at };
+const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 function took({ label, sentAt, gotAt }: Exchange, route: HeroRoute): string {
   // This page cannot send directly, so those times are medians of our measured run.
@@ -57,85 +59,106 @@ function Seconds() {
   return <>{seconds} s</>;
 }
 
-function Status({ wallet, route }: { wallet: WalletState; route: HeroRoute }) {
+function Status({ wallet, shown }: { wallet: WalletState; shown?: Result }) {
   const { tunnel } = useNet();
-  if (wallet.quiet) return 'The Nym route went silent. Nothing was sent around it.';
   if (tunnel.status === 'failed') return `No route: ${tunnel.error}`;
-  if (route === 'direct') return wallet.ownIp ? 'Example with your real IP' : <>Example. <button type="button" onClick={() => void wallet.revealOwnIp()}>Ask ipify.org for my IP</button></>;
+  if (wallet.quiet) return shown?.at ? `This route went silent. These answers are from ${when(shown.at)}` : 'This route went silent. Nothing was sent around it';
   if (tunnel.status === 'starting') return <>Opening a Nym route, <Seconds />. Usually 15 to 52 s</>;
-  if (wallet.lookup) return tunnel.status === 'up' ? `Live. Route opened in ${(tunnel.setupMs / 1000).toFixed(1)} s` : '';
-  const block = SAMPLE.exchanges[0]?.value ?? '';
-  return <>Sample from block <a href={`${DEFAULT_NETWORK.explorer}/block/${block.replaceAll(',', '')}`} target="_blank" rel="noreferrer">{block}</a></>;
+  if (shown === SAMPLE) return `An example recorded on ${when(sample.at)}`;
+  if (shown?.at) return `Read ${when(shown.at)}`;
+  return shown ? 'Asking the server through Nym' : '';
 }
 
-export function Hero({ wallet }: { wallet: WalletState }) {
+export function Lookup({ wallet }: { wallet: WalletState }) {
   const { tunnel } = useNet();
   const [route, setRoute] = useState<HeroRoute>('nym');
-  const [chain, setChain] = useState(DEFAULT_NETWORK.id);
+  const [picked, setChain] = useState<Network['id']>();
+  const chain = picked ?? wallet.lookup?.network.id ?? MAINNET.id;
   const [open, setOpen] = useState<string>();
   const [wrong, setWrong] = useState(false);
-  const { lookup = SAMPLE, busy, quiet } = wallet;
+  const [example, setExample] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const { busy, quiet } = wallet;
+  const shown = example ? SAMPLE : wallet.lookup;
   const hidden = route === 'nym';
-  const own = wallet.ownIp ?? YOUR_IP;
-  const seen = hidden ? (lookup.ip ?? 'Nym exit') : own;
+  const seen = hidden ? (shown?.ip ?? 'Nym’s IP') : (wallet.ownIp ?? 'Your IP');
   const stuck = tunnel.status === 'failed' || quiet;
+
+  // An address handed over by the landing page arrives after the first render.
+  const address = wallet.lookup?.address;
+  useEffect(() => {
+    if (address && input.current) input.current.value = address;
+  }, [address]);
 
   function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    const address = field(new FormData(event.currentTarget), 'address');
-    const valid = isAddress(address);
+    const typed = field(new FormData(event.currentTarget), 'address');
+    const valid = isAddress(typed);
     setWrong(!valid);
     if (!valid) return;
+    setExample(false);
     setRoute('nym');
     setOpen(undefined);
-    void wallet.look(NETWORKS.find(({ id }) => id === chain) ?? DEFAULT_NETWORK, address);
+    wallet.look(NETWORKS.find(({ id }) => id === chain) ?? MAINNET, typed);
   }
 
   return (
-    <section className="hero" aria-labelledby="hero-title">
+    <section className="hero app" aria-labelledby="lookup-title">
       <div className="wrap intro">
-        <h1 id="hero-title">Hide your IP from BNB&nbsp;Chain servers</h1>
-        <p>Every balance check and payment tells a server your IP address. Quietpipe sends them through the Nym mixnet, so the server sees Nym’s address instead.</p>
+        <h1 id="lookup-title">Look up an address</h1>
+        <p>Paste any BNB Chain address and press “Look up”. The server that answers sees Nym’s IP, but it still reads the address you ask about.</p>
       </div>
       <div className="rig">
-      {/* A capsule leaves with the first request of each lookup. */}
-      <HeroStage route={route} trip={lookup.exchanges.length ? lookup.run : lookup.run - 1} />
-      <div className="wrap ends">
-        <p><span>Your wallet</span><code>{own}</code></p>
-        <p className="mid"><span><img src={LOGOS.nym} alt="" width="18" height="18" />{hidden ? 'Nym mixnet' : 'Nym, skipped'}</span></p>
-        <p><span><img src={LOGOS.bnb} alt="" width="18" height="18" />BNB Chain server sees</span><code className={route}>{seen}</code></p>
-      </div>
-      <div className="wrap">
-        <div className="log">
-          <div className="ask">
-            <div className="say">Send my requests <Choice name="Route" className={`word ${route}`} value={route} options={ROUTES} onChoose={setRoute} /></div>
-            <div className="answer" role="status">
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.div key={route} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.22 }}>
-                  <b>{hidden ? 'Your IP stays hidden' : 'The server sees your IP'}</b>
-                  <span>{hidden ? 'The address you look up does not' : 'It can tie the wallet to where you are'}</span>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-          <form className="find" onSubmit={submit} noValidate>
-            <input name="address" aria-label="Wallet address" defaultValue={SAMPLE.address} spellCheck={false} autoComplete="off" aria-invalid={wrong} aria-describedby="find-status" />
-            <Choice name="Network" className="chain" value={chain} options={CHAINS} onChoose={setChain} />
-            {stuck
-              ? <button type="button" className="solid" onClick={() => { location.reload(); }}>Reload for a new route</button>
-              : <button type="submit" className="solid" disabled={busy}>Look up</button>}
-            <p className="state" role="status" id="find-status">{wrong ? 'Not an address. It is 0x and 40 characters.' : <Status wallet={wallet} route={route} />}</p>
-          </form>
-          <div className="row head" aria-hidden="true"><span>Request</span><span>Server</span><span>IP the server sees</span><span>Answer</span><span>Time</span></div>
-          <ol className="rows" aria-label="Requests">
-            {lookup.exchanges.map((exchange) => (
-              <LogRow key={`${lookup.address} ${exchange.label}`} exchange={exchange} host={new URL(lookup.network.rpcUrl).host} route={route} ip={seen} open={open === exchange.label} onToggle={() => { setOpen(open === exchange.label ? undefined : exchange.label); }} />
-            ))}
-            {lookup.exchanges.length === 0 && <li className="none">{stuck ? 'Nothing was sent' : lookup.ip ? 'Asking the server' : 'The first request leaves when the route opens'}</li>}
-          </ol>
+        {/* A capsule leaves with the first request of each lookup. */}
+        <HeroStage route={route} trip={shown?.exchanges.length ? shown.run : (shown?.run ?? 0) - 1} />
+        <div className="wrap ends">
+          <p><span>Your IP</span>{wallet.ownIp && <code>{wallet.ownIp}</code>}</p>
+          <p className="mid"><span><img src={LOGOS.nym} alt="" width="18" height="18" />{hidden ? 'Nym mixnet' : 'Nym, skipped'}</span></p>
+          <p><span><img src={LOGOS.bnb} alt="" width="18" height="18" />BNB Chain server sees</span><code className={route}>{seen}</code></p>
         </div>
-        {!wallet.ownIp && <p className="note">Your own IP is shown as an example, {YOUR_IP}</p>}
-      </div>
+        <div className="wrap">
+          <div className="log">
+            <form className="find" onSubmit={submit} noValidate>
+              <input ref={input} name="address" aria-label="Wallet address" placeholder="0x address on BNB Chain" defaultValue={address} spellCheck={false} autoComplete="off" aria-invalid={wrong} aria-describedby="find-status" />
+              <Choice name="Network" className="chain" value={chain} options={CHAINS} onChoose={setChain} />
+              {stuck
+                ? <button type="button" className="solid" onClick={wallet.retry}>Try another route</button>
+                : <button type="submit" className="solid" disabled={busy}>{busy ? 'Looking up' : 'Look up'}</button>}
+              <p className="state" role="status" id="find-status">{wrong ? 'Not an address. It is 0x and 40 characters.' : <Status wallet={wallet} shown={shown} />}</p>
+            </form>
+            {shown ? (
+              <>
+                <div className="row head" aria-hidden="true"><span>Request</span><span>Server</span><span>IP the server sees</span><span>Answer</span><span>Time</span></div>
+                <ol className="rows" aria-label="Requests">
+                  {shown.exchanges.map((exchange) => (
+                    <LogRow key={`${shown.address} ${exchange.label}`} exchange={exchange} host={new URL(shown.network.rpcUrl).host} route={route} ip={seen} open={open === exchange.label} onToggle={() => { setOpen(open === exchange.label ? undefined : exchange.label); }} />
+                  ))}
+                  {shown.exchanges.length === 0 && <li className="none">{stuck ? 'Nothing was sent' : 'The first request leaves when the route opens'}</li>}
+                </ol>
+                <div className="ask">
+                  <div className="say">Compare: sent <Choice name="Route" className={`word ${route}`} value={route} options={ROUTES} onChoose={setRoute} /></div>
+                  <p className="answer" role="status">
+                    <b>{hidden ? 'The server never saw your IP' : 'The server would see your IP'}</b>
+                    {hidden || wallet.ownIp
+                      ? <span>{hidden ? 'This is how the lookup was sent' : 'Shown for comparison, nothing was sent this way'}</span>
+                      : <button type="button" className="plain" onClick={() => void wallet.revealOwnIp()}>Show it, by asking ipify.org directly</button>}
+                  </p>
+                </div>
+              </>
+            ) : (
+              <div className="empty">
+                <p>Five answers appear here: the latest block, the BNB balance, the transaction count, the gas price and a token balance.</p>
+                <button type="button" className="quiet" onClick={() => { setExample(true); }}>Show a recorded example</button>
+              </div>
+            )}
+          </div>
+          {shown?.at && (
+            <p className="next">
+              Next: <a href="/#wallet">put your own wallet behind Nym</a> or <a href="#pay">send a test payment</a>.{' '}
+              <button type="button" className="plain" onClick={() => { if (example) setExample(false); else wallet.forget(); }}>{example ? 'Close the example' : 'Clear this result from the browser'}</button>
+            </p>
+          )}
+        </div>
       </div>
     </section>
   );

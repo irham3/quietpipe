@@ -3,13 +3,15 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import type { Category, HostReport } from '../../core/leaks';
 import { type Visit, VISITS } from '../data';
+import { type System, SYSTEMS } from '../install';
+import { Command } from './Command';
 
 const KINDS: Record<Category, string> = { rpc: 'Blockchain server', analytics: 'Analytics', api: 'API', 'wallet-service': 'Wallet service', asset: 'Files and images' };
 
 function outcome({ gotAddress, walletConnected }: Visit): string {
-  if (gotAddress > 0) return `${gotAddress} of them also got the wallet address, which ties your history to your connection`;
-  if (walletConnected) return 'None of them got the wallet address in this visit';
-  return 'The app never read the wallet in this visit, so none of them got its address. In real use that could change';
+  if (gotAddress > 0) return `${gotAddress} of them also got the wallet address`;
+  if (walletConnected) return 'None of them got the wallet address';
+  return 'None of them got the wallet address, because the app did not ask for it';
 }
 
 function Jack({ host, picked, delay, onPick }: { host: HostReport; picked: boolean; delay: number; onPick: () => void }) {
@@ -26,14 +28,14 @@ function Jack({ host, picked, delay, onPick }: { host: HostReport; picked: boole
       animate={{ opacity: 1, scale: 1, transition: { delay } }}
       exit={{ opacity: 0, transition: { duration: 0.1 } }}
     >
-      <img src={`./scene/jack-${host.gotAddress ? 'plug' : 'empty'}.webp`} alt="" width="92" height="92" loading="lazy" />
+      <img src={`/scene/jack-${host.gotAddress ? 'plug' : 'empty'}.webp`} alt="" width="92" height="92" loading="lazy" />
       <span>{labels.at(-2) ?? host.host}</span>
       <small>{labels.length > 2 ? labels[0] : 'main site'}</small>
     </motion.button>
   );
 }
 
-export function Servers() {
+export function Servers({ system }: { system: System }) {
   const [app, setApp] = useState(VISITS[0]?.app);
   const [picked, setPicked] = useState<string>();
   const visit = VISITS.find((v) => v.app === app);
@@ -62,15 +64,19 @@ export function Servers() {
             </AnimatePresence>
           </div>
           <div className="host">
-            <div><code>{host.host}</code><p>{KINDS[host.category]}, {host.requests} {host.requests === 1 ? 'request' : 'requests'} in one visit</p></div>
+            <div><code>{host.host}</code><p>{KINDS[host.category]}, {host.requests} {host.requests === 1 ? 'request' : 'requests'}</p></div>
             <p className="gets">Got your IP {host.gotAddress && <b>and your wallet address</b>}</p>
           </div>
         </div>
         <div className="key">
-          <span><img src="./scene/jack-empty.webp" alt="" width="52" height="52" />Got your IP</span>
-          <span><img src="./scene/jack-plug.webp" alt="" width="52" height="52" />Got your IP and wallet address</span>
-          <span className="when">Captured {visit.day} with an empty test wallet. Some servers belong to the app’s own company.</span>
+          <span><img src="/scene/jack-empty.webp" alt="" width="52" height="52" />Got your IP</span>
+          <span><img src="/scene/jack-plug.webp" alt="" width="52" height="52" />Got your IP and wallet address</span>
+          <span className="when">One visit with an empty test wallet, {visit.day}</span>
         </div>
+      </div>
+      <div className="own-check">
+        <p>Check any other app, once <a href="#wallet">Quietpipe is installed</a></p>
+        <Command text={`${SYSTEMS[system].program} check https://${visit.app}`} />
       </div>
     </section>
   );

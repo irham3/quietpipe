@@ -6,11 +6,11 @@ import { LOGOS } from '../logos';
 import { PLATE_WIDTH, ROUTE } from '../scene/rig';
 
 const STEPS = [
-  { name: 'Quietpipe', ip: 'Knows it', request: 'Knows it', text: 'Quietpipe seals the request on your device. Its direct way out is capped, so nothing can skip the tube.' },
+  { name: 'Quietpipe', ip: 'Knows it', request: 'Knows it', text: 'Quietpipe seals the request on your device. Its direct way out is closed.' },
   { name: 'Entry gateway', logo: LOGOS.nym, ip: 'Sees it', request: 'Sealed', text: 'Nym’s first relay sees your IP, but not what you are asking or who for.' },
-  { name: 'Mix nodes', logo: LOGOS.nym, ip: 'Hidden', request: 'Sealed', text: 'Three relays hold your request, shuffle it with other people’s and pass it on in a different order.' },
-  { name: 'Exit', logo: LOGOS.nym, ip: 'Hidden', request: 'Destination', text: 'Nym’s last relay delivers the request from its own address. It can’t tell who sent it.' },
-  { name: 'BNB Chain server', logo: LOGOS.bnb, ip: 'Sees Nym’s', request: 'Reads it', text: 'The server answers as usual. If any part of this route fails, Quietpipe stops and never goes direct.' },
+  { name: 'Mix nodes', logo: LOGOS.nym, ip: 'Hidden', request: 'Sealed', text: 'Three relays shuffle your request with other people’s.' },
+  { name: 'Exit', logo: LOGOS.nym, ip: 'Hidden', request: 'Destination', text: 'Nym’s last relay delivers the request from its own address.' },
+  { name: 'BNB Chain server', logo: LOGOS.bnb, ip: 'Sees Nym’s', request: 'Reads it', text: 'The server answers as usual. If the route fails, Quietpipe never goes direct.' },
 ] as const;
 /** Where the capsule waits for each step, counted in stations from the middle one. */
 const WAITS = [-2, -1.5, -0.5, 0.5, 1.5] as const;
@@ -33,9 +33,9 @@ export function Route() {
       <div className="strip">
         <div className="wrap">
           <div className="ride" aria-hidden="true">
-            <img className="photo" src="./scene/route.webp" alt="" width={PLATE_WIDTH} height={ROUTE.height} loading="lazy" />
-            <img ref={capsule} className="own" src="./scene/route-capsule.webp" alt="" width={ROUTE.capsuleWidth} height={ROUTE.height} loading="lazy" />
-            <img className="photo" src="./scene/route-front.webp" alt="" width={PLATE_WIDTH} height={ROUTE.height} loading="lazy" />
+            <img className="photo" src="/scene/route.webp" alt="" width={PLATE_WIDTH} height={ROUTE.height} loading="lazy" />
+            <img ref={capsule} className="own" src="/scene/route-capsule.webp" alt="" width={ROUTE.capsuleWidth} height={ROUTE.height} loading="lazy" />
+            <img className="photo" src="/scene/route-front.webp" alt="" width={PLATE_WIDTH} height={ROUTE.height} loading="lazy" />
             <span className="capped">Direct way out, capped</span>
           </div>
           <div className="stops">

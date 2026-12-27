@@ -47,6 +47,7 @@ export function armGuard(): void {
 }
 
 let tunnel: Promise<FetchLike> | undefined;
+const SETUP_LIMIT = 120_000;
 
 /**
  * Starts the mixnet tunnel once per page. It cannot be rebuilt in place, so a
@@ -60,7 +61,10 @@ export function openTunnel(): Promise<FetchLike> {
       const { mixFetch, setupMixTunnel } = await import('@nymproject/mix-fetch');
       // A fresh identity per page load: visits are not linkable through a stored
       // client key, and a reload after a failure picks another entry gateway.
-      await setupMixTunnel({ clientId: `quietpipe-${crypto.randomUUID()}` });
+      await Promise.race([
+        setupMixTunnel({ clientId: `quietpipe-${crypto.randomUUID()}` }),
+        new Promise((_, reject) => { window.setTimeout(() => { reject(new Error('Nym did not open one within two minutes')); }, SETUP_LIMIT); }),
+      ]);
       set({ tunnel: { status: 'up', setupMs: Math.round(performance.now() - started) } });
       return mixFetch;
     } catch (error) {

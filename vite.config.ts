@@ -29,8 +29,9 @@ function contentSecurityPolicy(): Plugin {
     generateBundle() {
       // frame-ancestors only works as a response header.
       const headers = { 'Content-Security-Policy': `${CSP}; frame-ancestors 'none'`, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
-      // The same headers for Vercel, which ignores `_headers`.
-      const vercel = { headers: [{ source: '/(.*)', headers: Object.entries(headers).map(([key, value]) => ({ key, value })) }] };
+      // The same for Vercel, which ignores `_headers` and `_redirects`.
+      const redirects = ['install.sh', 'install.ps1'].map((file) => ({ source: `/${file}`, destination: `https://github.com/irham3/quietpipe/releases/latest/download/${file}`, permanent: false }));
+      const vercel = { cleanUrls: true, redirects, headers: [{ source: '/(.*)', headers: Object.entries(headers).map(([key, value]) => ({ key, value })) }] };
       this.emitFile({ type: 'asset', fileName: 'vercel.json', source: JSON.stringify(vercel) });
       this.emitFile({ type: 'asset', fileName: '_headers', source: `/*\n  Content-Security-Policy: ${CSP}; frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n` });
     },
@@ -51,9 +52,8 @@ function docsTables(): Plugin {
 }
 
 export default defineConfig({
-  base: './',
-  plugins: [react(), docsTables(), contentSecurityPolicy()],
+    plugins: [react(), docsTables(), contentSecurityPolicy()],
   // The tunnel ships as one large lazy chunk (the Nym WASM client, inlined).
-  build: { chunkSizeWarningLimit: 20_000, rolldownOptions: { input: ['index.html', 'docs.html'] } },
+  build: { chunkSizeWarningLimit: 20_000, rolldownOptions: { input: ['index.html', 'app.html', 'docs.html'] } },
   optimizeDeps: { exclude: ['@nymproject/mix-fetch', '@nymproject/mix-tunnel'] },
 });

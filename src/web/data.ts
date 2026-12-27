@@ -40,7 +40,6 @@ export const FLOWS: TimedCall[] = RUN.flows.map((flow) => ({
 
 export const RUN_FACTS = {
   day: day(RUN.measuredAt),
-  setup: ms(RUN.setupMs),
   calls: RUN.flows.reduce((sum, flow) => sum + flow.mixnetMs.length, 0),
   failures: RUN.flows.reduce((sum, flow) => sum + flow.failures, 0),
   added: median(FLOWS.map((flow) => flow.nym - flow.direct)) ?? 0,
@@ -54,11 +53,3 @@ export const VISITS = Object.values(AUDITS)
   })
   .sort((a, b) => b.hosts.length - a.hosts.length || b.gotAddress - a.gotAddress);
 export type Visit = (typeof VISITS)[number];
-
-/** Sent with `pnpm send` on 26 December 2026. The last one holds the SHA-256 of public/report.json. */
-export const TRANSACTIONS = [
-  { name: 'BNB transfer', block: 150657186, hash: '0x975fbcdf97d3b969173f478d4b6796e52e890c18e2285fcf0a0cfe7b4001c6ed' },
-  { name: 'Wrap BNB to WBNB', block: 150657197, hash: '0x1bc5123ba7ed9ece88be268869d7c189af0d2c1fae037fc61a7b74ac6bf45ebd' },
-  { name: 'BEP-20 transfer', block: 150657209, hash: '0x4c46a1a4333397a3aa6babb926930737790fcbe457fd6c23841aa271178a0e33' },
-  { name: 'Hash of our speed test', block: 150657223, hash: '0x266b16e0ed44dcb98185cc7e749f7c0a44d1ff5d5758fc781c455b7aa894f983' },
-] as const;

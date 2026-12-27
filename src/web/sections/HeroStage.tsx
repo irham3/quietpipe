@@ -7,7 +7,7 @@ import { HERO, PLATE_WIDTH } from '../scene/rig';
 const ROUTES = ['nym', 'direct'] as const;
 export type HeroRoute = (typeof ROUTES)[number];
 
-const FRAMES = Array.from({ length: HERO.frames }, (_, i) => `./scene/turn/${String(i).padStart(2, '0')}.webp`);
+const FRAMES = Array.from({ length: HERO.frames }, (_, i) => `/scene/turn/${String(i).padStart(2, '0')}.webp`);
 
 /** Fetches the turning mixer once the page itself has loaded. */
 async function loadFrames(): Promise<ImageBitmap[]> {
@@ -76,12 +76,12 @@ export function HeroStage({ route, trip }: { route: HeroRoute; trip: number }) {
   return (
     <div className="stage" ref={box} aria-hidden="true">
       {ROUTES.map((kind) => (
-        <img key={kind} className="photo" data-shown={kind === route} src={`./scene/${kind}.webp`} alt="" width={PLATE_WIDTH} height={HERO.height} fetchPriority={kind === 'nym' ? 'high' : 'low'} />
+        <img key={kind} className="photo" data-shown={kind === route} src={`/scene/${kind}.webp`} alt="" width={PLATE_WIDTH} height={HERO.height} fetchPriority={kind === 'nym' ? 'high' : 'low'} />
       ))}
       <canvas ref={turning} width={HERO.frameWidth * 2} height={HERO.height * 2} hidden={route === 'direct'} />
-      <img ref={capsule} className="own" src={`./scene/capsule-${route}.webp`} alt="" width={HERO.capsuleWidth} height={HERO.height} />
+      <img ref={capsule} className="own" src={`/scene/capsule-${route}.webp`} alt="" width={HERO.capsuleWidth} height={HERO.height} />
       {ROUTES.map((kind) => (
-        <img key={kind} className="photo" data-shown={kind === route} src={`./scene/${kind}-front.webp`} alt="" width={PLATE_WIDTH} height={HERO.height} />
+        <img key={kind} className="photo" data-shown={kind === route} src={`/scene/${kind}-front.webp`} alt="" width={PLATE_WIDTH} height={HERO.height} />
       ))}
     </div>
   );

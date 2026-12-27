@@ -41,6 +41,10 @@ export const NETWORKS: readonly Network[] = [
 ];
 
 export const DEFAULT_NETWORK = NETWORKS[0] as Network;
+/** Where most visitors' own addresses live. Reading there costs nothing. */
+export const MAINNET = NETWORKS[1] as Network;
+/** Mainnet first, for everything but payments. */
+export const BY_USE = [...NETWORKS].sort((a, b) => Number(a.testnet) - Number(b.testnet));
 
 /** Echo service used for the source-IP comparison. */
 export const ECHO_URL = 'https://api.ipify.org';
